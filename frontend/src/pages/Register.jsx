@@ -465,7 +465,7 @@ export default function Register() {
             options={dayOptions}
             triggerImg="/iconos/textfieldDia.png"
             vacioImg="/iconos/textfieldDiaVacio.png"
-            width={100}
+            width={85}
             placeholder={t("registerFlow.dayPlaceholder")}
             fontSize={17}
           />
@@ -475,7 +475,7 @@ export default function Register() {
             options={monthOptions}
             triggerImg="/iconos/textfieldMes.png"
             vacioImg="/iconos/textfieldMesVacio.png"
-            width={113}
+            width={125}
             placeholder={t("registerFlow.monthPlaceholder")}
             fontSize={15}
           />
@@ -485,7 +485,7 @@ export default function Register() {
             options={YEAR_OPTIONS}
             triggerImg="/iconos/textfieldAnio.png"
             vacioImg="/iconos/textfieldAnioVacio.png"
-            width={97}
+            width={87}
             placeholder={t("registerFlow.yearPlaceholder")}
             fontSize={15}
           />
@@ -507,7 +507,7 @@ export default function Register() {
           options={casaOptions}
           triggerImg="/iconos/textfieldMes.png"
           vacioImg="/iconos/textfieldMesVacio.png"
-          width={152}
+          width={230}
           placeholder={t("registerFlow.casaPlaceholder")}
           fontSize={15}
         />

@@ -48,11 +48,16 @@ export default function DateDropdown({
         onClick={() => setOpen((prev) => !prev)}
         style={{ position: "relative", width, height, cursor: "pointer", userSelect: "none" }}
       >
-        <img
-          src={triggerImg}
-          alt=""
-          draggable={false}
-          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "fill" }}
+        {/* 9-slice: esquinas, borde y flecha no se deforman al cambiar el ancho */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            inset: 0,
+            borderStyle: "solid",
+            borderWidth: "8px 34px 8px 8px",
+            borderImage: `url("${triggerImg}") 8 34 8 8 fill stretch`,
+          }}
         />
         <span
           style={{
@@ -61,7 +66,7 @@ export default function DateDropdown({
             display: "flex",
             alignItems: "center",
             paddingLeft: "10px",
-            paddingRight: "28px",
+            paddingRight: "38px", // deja libre la zona de la flecha (34px del 9-slice)
             fontFamily: "'Apercu Pro', sans-serif",
             fontSize,
             fontWeight: 400,
@@ -70,7 +75,7 @@ export default function DateDropdown({
             overflow: "hidden",
           }}
         >
-          {selectedLabel}
+          <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{selectedLabel}</span>
         </span>
       </div>
 
@@ -109,16 +114,14 @@ export default function DateDropdown({
                 }}
               >
                 {/* Fila-imagen (vacío) */}
-                <img
-                  src={vacioImg}
-                  alt=""
-                  draggable={false}
+                <div
+                  aria-hidden="true"
                   style={{
                     position: "absolute",
                     inset: 0,
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "fill",
+                    borderStyle: "solid",
+                    borderWidth: 8,
+                    borderImage: `url("${vacioImg}") 8 fill stretch`,
                     /* Tinte sutil para el ítem seleccionado */
                     filter: isSelected ? "brightness(0.88)" : "none",
                   }}
@@ -131,6 +134,10 @@ export default function DateDropdown({
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
+                    padding: "0 10px",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
                     fontFamily: "'Apercu Pro', sans-serif",
                     fontSize,
                     fontWeight: isSelected ? 700 : 400,
