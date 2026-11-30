@@ -27,7 +27,7 @@ const postgres = () => ({
   dialectOptions: sslOptions(),
   logging: sqlLogging,
   pool: {
-    max: Number(process.env.DB_POOL_MAX || 10),
+    max: Number(process.env.DB_POOL_MAX) || 10,
     min: 0,
     acquire: 30000,
     idle: 10000,
