@@ -159,7 +159,7 @@ export default function AvatarSelection() {
 
 
   return (
-    <div className="relative min-h-screen w-screen overflow-hidden font-apercu">
+    <div className="relative h-[100dvh] w-screen overflow-hidden font-apercu">
       <img
         src="/img/fondoPrincipal.webp"
         alt=""
@@ -176,7 +176,7 @@ export default function AvatarSelection() {
         </button>
       </div>
 
-      <div className="relative z-10 flex flex-col items-center w-full px-4 pt-24 pb-[env(safe-area-inset-bottom)] overflow-y-auto">
+      <div className="relative z-10 flex h-full flex-col items-center w-full px-4 pt-24 pb-[calc(env(safe-area-inset-bottom)+20px)]">
         <div style={{ width: "237px", height: "32px", display: "flex", alignItems: "center", margin: "0 auto" }}>
           <h1 style={{
             fontFamily: "'Volume TC', sans-serif",
@@ -191,7 +191,9 @@ export default function AvatarSelection() {
           </h1>
         </div>
 
-        <div className="relative w-[90vw] max-w-[300px] h-[120vw] max-h-[480px] flex items-center justify-center mb-6 mx-auto">
+        {/* El avatar ocupa el espacio libre y se encoge en pantallas bajas */}
+        <div className="flex w-full flex-1 min-h-[180px] items-center justify-center mb-4">
+        <div className="relative h-full max-h-[480px] aspect-[5/8] flex items-center justify-center">
           <img
             src={bodyImg}
             alt=""
@@ -211,7 +213,9 @@ export default function AvatarSelection() {
           </div>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-2 mb-4">
+        </div>
+
+        <div className="flex shrink-0 flex-wrap justify-center gap-2 mb-4">
           {tabs.map((tab) => (
             <button
               key={tab.key}
@@ -227,7 +231,7 @@ export default function AvatarSelection() {
           ))}
         </div>
 
-        <div className="w-full max-w-sm bg-white/80 backdrop-blur-sm p-1 shadow-md mb-2 max-h-[40vh] overflow-y-auto">
+        <div className="w-full max-w-sm shrink-0 bg-white/80 backdrop-blur-sm p-1 shadow-md mb-4">
           {tabs
             .filter((tab) => tab.key === activeTab)
             .map((tab) => (
@@ -235,16 +239,11 @@ export default function AvatarSelection() {
             ))}
         </div>
 
+        {/* En el flujo (no fixed) para que nunca tape la tira de opciones */}
         <div style={{
-          position: "fixed",
-          bottom: 0,
-          left: 0,
-          right: 0,
+          flexShrink: 0,
           display: "flex",
           justifyContent: "center",
-          paddingBottom: "calc(env(safe-area-inset-bottom) + 40px)",
-          paddingTop: "16px",
-          zIndex: 50,
           flexDirection: "column",
           alignItems: "center",
           gap: "8px",

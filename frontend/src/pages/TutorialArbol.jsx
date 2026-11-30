@@ -102,10 +102,10 @@ export default function TutorialArbol() {
               <div className="flex flex-col items-center gap-3 px-3 w-full">
                 <div className="grid grid-cols-4 gap-2 w-full" style={{ opacity: 0.5 }}>
                   {[
-                    { key: "arbol",   label: "Árbol",   icon: "/iconos/icono arbol.png",   active: false },
-                    { key: "mapa",    label: "Mapa",    icon: "/iconos/icono Mapa.png",    active: false },
-                    { key: "podio",   label: "Podio",   icon: "/iconos/icono Podio.png",   active: false },
-                    { key: "ajustes", label: "Ajustes", icon: "/iconos/icono Ajustes.png", active: false },
+                    { key: "arbol",   label: "Árbol",   icon: "/iconos/icono-arbol.svg",   active: false },
+                    { key: "mapa",    label: "Mapa",    icon: "/iconos/icono-mapa.svg",    active: false },
+                    { key: "podio",   label: "Podio",   icon: "/iconos/icono-podio.svg",   active: false },
+                    { key: "ajustes", label: "Ajustes", icon: "/iconos/icono-ajustes.svg", active: false },
                   ].map(({ key, label, icon, active }) => (
                     <div
                       key={key}
@@ -169,9 +169,9 @@ export default function TutorialArbol() {
                 <div className="w-full flex justify-center">
                   <div className="flex items-stretch gap-0 rounded-2xl bg-[#7b5226] text-white shadow-xl max-w-3xl w-full justify-center overflow-hidden">
                     {[
-                      { key: "xperiencias", label: "Xperiencias", icon: "/iconos/xperiencias.png", selected: true },
-                      { key: "xelfies",     label: "Xelfies",     icon: "/iconos/xelfies.png",     selected: false },
-                      { key: "xecretos",    label: "Xecretos",    icon: "/iconos/xecretos.png",    selected: false },
+                      { key: "xperiencias", label: "Xperiencias", icon: "/iconos/xperiencias.svg", selected: true },
+                      { key: "xelfies",     label: "Xelfies",     icon: "/iconos/xelfies.svg",     selected: false },
+                      { key: "xecretos",    label: "Xecretos",    icon: "/iconos/xecretos.svg",    selected: false },
                     ].map(({ key, label, icon, selected }) => (
                       <div
                         key={key}
@@ -190,10 +190,10 @@ export default function TutorialArbol() {
                 {/* Nav: Árbol / Mapa / Podio / Ajustes */}
                 <div className="grid grid-cols-4 gap-2 w-full" style={{ opacity: 0.5 }}>
                   {[
-                    { key: "arbol",   label: "Árbol",   icon: "/iconos/icono arbol.png",   active: true },
-                    { key: "mapa",    label: "Mapa",    icon: "/iconos/icono Mapa.png",    active: false },
-                    { key: "podio",   label: "Podio",   icon: "/iconos/icono Podio.png",   active: false },
-                    { key: "ajustes", label: "Ajustes", icon: "/iconos/icono Ajustes.png", active: false },
+                    { key: "arbol",   label: "Árbol",   icon: "/iconos/icono-arbol.svg",   active: true },
+                    { key: "mapa",    label: "Mapa",    icon: "/iconos/icono-mapa.svg",    active: false },
+                    { key: "podio",   label: "Podio",   icon: "/iconos/icono-podio.svg",   active: false },
+                    { key: "ajustes", label: "Ajustes", icon: "/iconos/icono-ajustes.svg", active: false },
                   ].map(({ key, label, icon, active }) => (
                     <div
                       key={key}
@@ -300,9 +300,9 @@ export default function TutorialArbol() {
                 <div className="w-full flex justify-center">
                   <div className="flex items-stretch gap-0 rounded-2xl bg-[#7b5226] text-white shadow-xl max-w-3xl w-full justify-center overflow-hidden">
                     {[
-                      { key: "xperiencias", label: "Xperiencias", icon: "/iconos/xperiencias.png", selected: false },
-                      { key: "xelfies",     label: "Xelfies",     icon: "/iconos/xelfies.png",     selected: true },
-                      { key: "xecretos",    label: "Xecretos",    icon: "/iconos/xecretos.png",    selected: false },
+                      { key: "xperiencias", label: "Xperiencias", icon: "/iconos/xperiencias.svg", selected: false },
+                      { key: "xelfies",     label: "Xelfies",     icon: "/iconos/xelfies.svg",     selected: true },
+                      { key: "xecretos",    label: "Xecretos",    icon: "/iconos/xecretos.svg",    selected: false },
                     ].map(({ key, label, icon, selected }) => (
                       <div
                         key={key}
@@ -321,10 +321,10 @@ export default function TutorialArbol() {
                 {/* Nav con opacidad */}
                 <div className="grid grid-cols-4 gap-2 w-full" style={{ opacity: 0.5 }}>
                   {[
-                    { key: "arbol",   label: "Árbol",   icon: "/iconos/icono arbol.png",   active: true },
-                    { key: "mapa",    label: "Mapa",    icon: "/iconos/icono Mapa.png",    active: false },
-                    { key: "podio",   label: "Podio",   icon: "/iconos/icono Podio.png",   active: false },
-                    { key: "ajustes", label: "Ajustes", icon: "/iconos/icono Ajustes.png", active: false },
+                    { key: "arbol",   label: "Árbol",   icon: "/iconos/icono-arbol.svg",   active: true },
+                    { key: "mapa",    label: "Mapa",    icon: "/iconos/icono-mapa.svg",    active: false },
+                    { key: "podio",   label: "Podio",   icon: "/iconos/icono-podio.svg",   active: false },
+                    { key: "ajustes", label: "Ajustes", icon: "/iconos/icono-ajustes.svg", active: false },
                   ].map(({ key, label, icon, active }) => (
                     <div
                       key={key}
@@ -431,9 +431,9 @@ export default function TutorialArbol() {
                 <div className="w-full flex justify-center">
                   <div className="flex items-stretch gap-0 rounded-2xl bg-[#7b5226] text-white shadow-xl max-w-3xl w-full justify-center overflow-hidden">
                     {[
-                      { key: "xperiencias", label: "Xperiencias", icon: "/iconos/xperiencias.png", selected: false },
-                      { key: "xelfies",     label: "Xelfies",     icon: "/iconos/xelfies.png",     selected: false },
-                      { key: "xecretos",    label: "Xecretos",    icon: "/iconos/xecretos.png",    selected: true },
+                      { key: "xperiencias", label: "Xperiencias", icon: "/iconos/xperiencias.svg", selected: false },
+                      { key: "xelfies",     label: "Xelfies",     icon: "/iconos/xelfies.svg",     selected: false },
+                      { key: "xecretos",    label: "Xecretos",    icon: "/iconos/xecretos.svg",    selected: true },
                     ].map(({ key, label, icon, selected }) => (
                       <div
                         key={key}
@@ -452,10 +452,10 @@ export default function TutorialArbol() {
                 {/* Nav con opacidad */}
                 <div className="grid grid-cols-4 gap-2 w-full" style={{ opacity: 0.5 }}>
                   {[
-                    { key: "arbol",   label: "Árbol",   icon: "/iconos/icono arbol.png",   active: true },
-                    { key: "mapa",    label: "Mapa",    icon: "/iconos/icono Mapa.png",    active: false },
-                    { key: "podio",   label: "Podio",   icon: "/iconos/icono Podio.png",   active: false },
-                    { key: "ajustes", label: "Ajustes", icon: "/iconos/icono Ajustes.png", active: false },
+                    { key: "arbol",   label: "Árbol",   icon: "/iconos/icono-arbol.svg",   active: true },
+                    { key: "mapa",    label: "Mapa",    icon: "/iconos/icono-mapa.svg",    active: false },
+                    { key: "podio",   label: "Podio",   icon: "/iconos/icono-podio.svg",   active: false },
+                    { key: "ajustes", label: "Ajustes", icon: "/iconos/icono-ajustes.svg", active: false },
                   ].map(({ key, label, icon, active }) => (
                     <div
                       key={key}
