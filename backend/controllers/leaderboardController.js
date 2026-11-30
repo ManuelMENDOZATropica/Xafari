@@ -21,8 +21,11 @@ exports.getLeaderboard = async (req, res) => {
   let dateFilter = "";
   if (range) {
     dateFilter = 'AND ua."completedAt" >= :start AND ua."completedAt" < :end';
-    replacements.start = range.start;
-    replacements.end = range.end;
+    // Texto UTC con el mismo formato que guarda Sequelize: SQLite compara como texto
+    // y, con Date, Sequelize lo formatearía en la zona local. Postgres lo castea igual.
+    const utc = (d) => d.toISOString().replace("T", " ").replace("Z", " +00:00");
+    replacements.start = utc(range.start);
+    replacements.end = utc(range.end);
   }
 
   const rows = await database.query(
