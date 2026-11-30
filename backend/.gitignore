@@ -149,3 +149,6 @@ dist
 
 # QR generados con secretos (no publicar)
 qrcodes/
+.vercel
+.env*
+!.env.example
