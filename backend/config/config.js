@@ -24,6 +24,7 @@ function sslOptions() {
 const postgres = () => ({
   url: process.env.DATABASE_URL,
   dialect: "postgres",
+  dialectModule: require("pg"), // explícito para que el bundler de Vercel lo incluya
   dialectOptions: sslOptions(),
   logging: sqlLogging,
   pool: {
