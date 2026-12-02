@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
 import XafariContext from "@/components/XafariContext";
 import { GUARDIANES, isUuid } from "@/data/guardianes";
+import { imagenGuardian, textoDormido } from "@/lib/guardianTexto";
 
 const WAIT_LIMIT_MS = 15000; // si el backend no contesta, se muestra error en vez de girar para siempre
 const REDIRECT_MS = 5000;
@@ -37,6 +38,7 @@ export default function QrActivity({ legacy = false }) {
   const [phase, setPhase] = useState(legacy ? "legacy" : "validating");
   const [activity, setActivity] = useState(null);
   const [attempt, setAttempt] = useState(0);
+  const [dormido, setDormido] = useState(null); // body del 409 guardian_dormido
   const startedRef = useRef(false);
 
   // Último contexto en un ref: el efecto de registro no depende de closures viejas.
@@ -82,6 +84,10 @@ export default function QrActivity({ legacy = false }) {
         ctxRef.current.playSuccessSound?.();
       } else if (result.queued) {
         setPhase("queued");
+      } else if (result.status === 409 && result.error === "guardian_dormido") {
+        setDormido(result.data || {});
+        setPhase("dormido");
+        ctxRef.current.refreshGuardianes?.();
       } else if (result.status === 403) {
         setPhase("invalidCode");
         ctxRef.current.playErrorSound?.();
@@ -134,6 +140,10 @@ export default function QrActivity({ legacy = false }) {
     unknown: { title: t("qr.unknownTitle"), body: t("qr.unknownBody") },
     cooldown: { title: t("qr.cooldownTitle"), body: t("qr.cooldownBody") },
     needsAnswer: { title: t("qr.needsAnswerTitle"), body: t("qr.needsAnswerBody") },
+    dormido: {
+      title: guardian ? t("guardianDormido.title", { name: guardian.guardian }) : t("guardianDormido.titleGenerico"),
+      body: textoDormido(t, dormido || {}, ctx.guardianes?.guardianes?.find((g) => g.activityId === activityId)),
+    },
     legacy: { title: t("qr.legacyTitle"), body: t("qr.legacyBody") },
     error: { title: t("qr.errorTitle"), body: t("qr.errorBody") },
   };
@@ -194,6 +204,13 @@ export default function QrActivity({ legacy = false }) {
             animate={{ opacity: 1 }}
             style={{ textAlign: "center", zIndex: 10, padding: "0 32px", maxWidth: 420, color: TEXT }}
           >
+            {phase === "dormido" && guardian && (
+              <img
+                src={imagenGuardian(activity.name)}
+                alt=""
+                style={{ width: 180, height: 180, objectFit: "contain", margin: "0 auto 20px", display: "block", filter: "grayscale(1) sepia(0.2) brightness(0.85)", opacity: 0.9 }}
+              />
+            )}
             {showGuardian && (
               <motion.img
                 src={guardian.img}
@@ -213,6 +230,11 @@ export default function QrActivity({ legacy = false }) {
                   {t("qr.retry")}
                 </button>
               )}
+              {phase === "dormido" && (
+                <button type="button" onClick={() => goTree({ open: "guardianes" })} style={btnPrimary}>
+                  {t("guardianDormido.verGuardianes")}
+                </button>
+              )}
               {phase === "needsAnswer" ? (
                 <button type="button" onClick={() => goTree({ open: "xperiencias" })} style={btnPrimary}>
                   {t("qr.openXperiencias")}
@@ -221,7 +243,7 @@ export default function QrActivity({ legacy = false }) {
                 <button
                   type="button"
                   onClick={() => goTree(phase === "success" ? { insigniaReciente: activity?.name } : undefined)}
-                  style={phase === "error" ? btnSecondary : btnPrimary}
+                  style={phase === "error" || phase === "dormido" ? btnSecondary : btnPrimary}
                 >
                   {t("qr.goTree")}
                 </button>

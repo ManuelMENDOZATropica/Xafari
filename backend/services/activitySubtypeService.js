@@ -4,7 +4,7 @@ const database = require("../config/database");
 const { Activity, House } = require("../models");
 const { ResourceNotFoundError } = require("../utils/errors");
 
-const ACTIVITY_FIELDS = ["name", "description", "location", "isActive", "minAge", "maxAge", "houseId"];
+const ACTIVITY_FIELDS = ["name", "description", "location", "isActive", "minAge", "maxAge", "houseId", "category", "points"];
 
 function split(data, subFields) {
   const activity = {};

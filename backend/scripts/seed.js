@@ -9,6 +9,7 @@
 const database = require("../config/database");
 const logger = require("../utils/logger");
 const { House, Activity, Xperiencia, Xecreto, Xelfie, Event } = require("../models");
+const { CATEGORIA_POR_TIPO, PUNTOS_POR_CATEGORIA } = require("../config/guardianes");
 
 // ── Datos de casas ─────────────────────────────────────────────────────────
 const HOUSES = [
@@ -85,6 +86,10 @@ const EVENT_START = new Date("2025-01-01T05:00:00.000Z");
 const EVENT_END = new Date("2099-12-31T05:00:00.000Z");
 
 async function upsertActivity(spec, houseId, transaction) {
+  // Guardianes por puntos: categoría y puntos por defecto del tipo. Solo se llenan
+  // si están vacíos, para no pisar lo que cargue el inventario real.
+  const category = CATEGORIA_POR_TIPO[spec.type] || null;
+  const points = category ? PUNTOS_POR_CATEGORIA[category] ?? null : null;
   const [activity, created] = await Activity.findOrCreate({
     where: { name: spec.name },
     defaults: {
@@ -94,11 +99,17 @@ async function upsertActivity(spec, houseId, transaction) {
       type: spec.type,
       isActive: true,
       houseId,
+      category,
+      points,
     },
     transaction,
   });
-  if (!created && !activity.houseId && houseId) {
-    await activity.update({ houseId }, { transaction });
+  if (!created) {
+    const fix = {};
+    if (!activity.houseId && houseId) fix.houseId = houseId;
+    if (activity.category == null && category) fix.category = category;
+    if (activity.points == null && points != null) fix.points = points;
+    if (Object.keys(fix).length) await activity.update(fix, { transaction });
   }
   return activity;
 }

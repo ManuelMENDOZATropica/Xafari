@@ -10,7 +10,7 @@ const controller = makeController({
   toDTO: toEventDTO,
   key: "event",
   label: "Event",
-  fields: [...["name", "description", "location", "isActive", "minAge", "maxAge", "houseId"], "startDate", "endDate"],
+  fields: [...["name", "description", "location", "isActive", "minAge", "maxAge", "houseId", "category", "points"], "startDate", "endDate"],
 });
 
 // GET /events?activos=true → solo los vigentes ahora

@@ -5,6 +5,7 @@ import ModalInstruccionesXecretos from "@/components/ModalInstruccionesXecretos"
 import XafariContext from "./XafariContext";
 import useQrScanner from "@/hooks/useQrScanner";
 import { GUARDIANES, parseActivityQr } from "@/data/guardianes";
+import { textoDormido } from "@/lib/guardianTexto";
 
 const TOTAL = Object.keys(GUARDIANES).length;
 
@@ -15,7 +16,7 @@ const TOTAL = Object.keys(GUARDIANES).length;
  */
 export default function XecretoRegister({ onClose, previewOnly = false }) {
   const { t } = useTranslation();
-  const { playSuccessSound, playErrorSound, registerActivityCompleted, activitiesById, xecretos } =
+  const { playSuccessSound, playErrorSound, registerActivityCompleted, activitiesById, xecretos, guardianes, refreshGuardianes } =
     useContext(XafariContext);
 
   const [result, setResult] = useState(null); // {kind:"ok"|"already"|"queued", key} | null
@@ -31,9 +32,9 @@ export default function XecretoRegister({ onClose, previewOnly = false }) {
   const later = useCallback((fn, ms) => timers.current.push(setTimeout(fn, ms)), []);
 
   const showFeedback = useCallback(
-    (kind, text) => {
+    (kind, text, ms = 2200) => {
       setFeedback({ kind, text });
-      later(() => setFeedback(null), 2200);
+      later(() => setFeedback(null), ms);
     },
     [later]
   );
@@ -63,6 +64,14 @@ export default function XecretoRegister({ onClose, previewOnly = false }) {
             setProcessing(false);
             onClose?.(res.ok && !already ? activity.name : undefined);
           }, 3000);
+        } else if (res.status === 409 && res.error === "guardian_dormido") {
+          // Guardián aún petrificado (modo puntos): mensaje amable con lo que falta.
+          const g = GUARDIANES[activity.name];
+          const fila = guardianes?.guardianes?.find((x) => x.activityId === activity.id);
+          const titulo = g ? t("guardianDormido.title", { name: g.guardian }) : t("guardianDormido.titleGenerico");
+          showFeedback("dormido", `${titulo}. ${textoDormido(t, res.data || {}, fila)}`, 6000);
+          refreshGuardianes?.();
+          later(() => setProcessing(false), 6000);
         } else {
           playErrorSound?.();
           showFeedback("error", res.status === 403 ? t("qr.invalidBody") : t("qr.errorBody"));
@@ -71,7 +80,7 @@ export default function XecretoRegister({ onClose, previewOnly = false }) {
       })();
       return true; // pausa la lectura mientras se procesa
     },
-    [activitiesById, xecretos, registerActivityCompleted, playSuccessSound, playErrorSound, onClose, showFeedback, later, t]
+    [activitiesById, xecretos, guardianes, refreshGuardianes, registerActivityCompleted, playSuccessSound, playErrorSound, onClose, showFeedback, later, t]
   );
 
   const { videoRef, error: cameraError } = useQrScanner({
@@ -138,7 +147,7 @@ export default function XecretoRegister({ onClose, previewOnly = false }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               className="absolute bottom-4 left-4 right-4 z-20 rounded-xl px-4 py-2 text-center text-sm font-semibold text-white"
-              style={{ backgroundColor: "rgba(156,62,50,0.92)" }}
+              style={{ backgroundColor: feedback.kind === "dormido" ? "rgba(74,46,14,0.94)" : "rgba(156,62,50,0.92)" }}
             >
               {feedback.text}
             </motion.p>

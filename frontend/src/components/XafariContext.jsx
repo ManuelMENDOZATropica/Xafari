@@ -25,6 +25,8 @@ const XafariContext = createContext({
   calificacionesChecklist: {},
   familyTree: null,
   setFamilyTree: () => {},
+  guardianes: null, // {modo, despiertos, total, guardianes:[...]} de GET /user/guardianes
+  refreshGuardianes: async () => null,
   // ─────────────────────────────────────────────────────────────────────────
   soundSetting: "full",
   setSoundSetting: () => {},

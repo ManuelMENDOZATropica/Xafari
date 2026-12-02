@@ -9,6 +9,7 @@ import experienciasStrings from "./experiencias.json";
 import checklistStrings from "./checklist.json";
 import introStrings from "./intro.json";
 import legalStrings from "./legal.json";
+import guardianesStrings from "./guardianes.json";
 
 export default {
   ...globalStrings,
@@ -21,4 +22,5 @@ export default {
   ...checklistStrings,
   ...introStrings,
   ...legalStrings,
+  ...guardianesStrings,
 };

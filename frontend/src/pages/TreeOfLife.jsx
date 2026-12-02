@@ -15,6 +15,7 @@ import Xelfies from "@/components/xelfies";
 import SoundMenu from "@/components/SoundMenu";
 import ModalFamilia from "@/components/ModalFamilia";
 import ModalAjustes from "@/components/ModalAjustes";
+import GuardianesBoard from "@/components/GuardianesBoard";
 
 // Error Boundary — captura crashes de iOS Safari en TreeCanvasFamilia
 class FamiliaErrorBoundary extends Component {
@@ -136,6 +137,7 @@ export default function TreeOfLife() {
   const [showXecretoModal, setShowXecretoModal] = useState(false);
   const [showXperienciasModal, setShowXperienciasModal] = useState(false);
   const [showXelfiesModal, setShowXelfiesModal] = useState(false);
+  const [showGuardianesModal, setShowGuardianesModal] = useState(false);
   const [showMapaModal, setShowMapaModal] = useState(false);
   const [mapaFilter, setMapaFilter] = useState("xperiencias");
   const [mapaFromXelfies, setMapaFromXelfies] = useState(false);
@@ -145,14 +147,19 @@ export default function TreeOfLife() {
 
   // Ocultar botón Solo/Familia cuando cualquier modal está abierto
   const anyModalOpen = showPodiumModal || showXecretoModal || showXperienciasModal ||
-    showXelfiesModal || showMapaModal || showSettingsModal;
+    showXelfiesModal || showMapaModal || showSettingsModal || showGuardianesModal;
 
   // Insignia recién ganada (p. ej. al volver de /q/...) o modal a abrir al llegar.
   const [insigniaReciente, setInsigniaReciente] = useState(() => location.state?.insigniaReciente || null);
   const [showXperienciasFromState] = useState(() => location.state?.open === "xperiencias");
+  const [showGuardianesFromState] = useState(() => location.state?.open === "guardianes");
 
   useEffect(() => {
     if (showXperienciasFromState) setShowXperienciasModal(true);
+    if (showGuardianesFromState) {
+      setShowArbolMenu(true);
+      setShowGuardianesModal(true);
+    }
     // Limpia el state del historial para que recargar no repita la animación.
     if (location.state) navigate(location.pathname, { replace: true, state: null });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al montar
@@ -185,6 +192,7 @@ export default function TreeOfLife() {
     setShowMapaModal(false);
     setShowPodiumModal(false);
     setShowSettingsModal(false);
+    setShowGuardianesModal(false);
   };
 
   const handleToggleArbolMenu = () => {
@@ -199,7 +207,9 @@ export default function TreeOfLife() {
       ? "xelfies"
       : showXecretoModal
         ? "xecretos"
-        : null;
+        : showGuardianesModal
+          ? "guardianes"
+          : null;
 
   const handleOpenXperiencias = () => {
     closePrimaryModals();
@@ -210,6 +220,11 @@ export default function TreeOfLife() {
   const handleOpenXecretos = () => {
     closePrimaryModals();
     setShowXecretoModal(true);
+  };
+
+  const handleOpenGuardianes = () => {
+    closePrimaryModals();
+    setShowGuardianesModal(true);
   };
 
   const handleOpenXelfies = () => {
@@ -368,12 +383,18 @@ export default function TreeOfLife() {
                       icon: "/iconos/xecretos.svg",
                       onClick: handleOpenXecretos,
                     },
+                    {
+                      key: "guardianes",
+                      label: t("guardianesBoard.menu"),
+                      icon: "/iconos/guardianes.svg",
+                      onClick: handleOpenGuardianes,
+                    },
                   ].map(({ key, label, icon, onClick }) => (
                     <button
                       type="button"
                       key={key}
                       onClick={onClick}
-                      className="flex flex-1 flex-col items-center justify-center gap-1 px-4 py-2 text-white transition-colors duration-200"
+                      className="flex flex-1 min-w-0 flex-col items-center justify-center gap-1 px-1 py-2 text-white transition-colors duration-200"
                       style={{
                         backgroundColor: activeSubmenuKey === key
                           ? "rgba(0,0,0,0.30)"
@@ -388,7 +409,7 @@ export default function TreeOfLife() {
                       />
                       <span
                         style={{ fontFamily: "'Volume TC Sans', sans-serif" }}
-                        className="text-sm tracking-wide"
+                        className="text-sm tracking-wide max-w-full truncate"
                       >
                         {label}
                       </span>
@@ -506,6 +527,23 @@ export default function TreeOfLife() {
                     setShowXecretoModal(false);
                   }}
                 />
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showGuardianesModal && (
+          <motion.div
+            className="fixed inset-0 z-20 pointer-events-none"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <div className="pointer-events-auto absolute top-[8%] left-[12px] right-[12px]" style={{ bottom: "calc(2vh + 221px)" }}>
+              <div className="relative h-full w-full rounded-3xl overflow-hidden bg-[#7b5226]">
+                <GuardianesBoard onClose={() => setShowGuardianesModal(false)} />
               </div>
             </div>
           </motion.div>

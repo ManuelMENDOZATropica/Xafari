@@ -1,4 +1,5 @@
 const { body } = require("express-validator");
+const { normalizarCategoria } = require("../config/guardianes");
 
 function ageRange(value, { req }) {
   const { minAge, maxAge } = req.body;
@@ -18,6 +19,15 @@ const common = (required) => {
     body("minAge").optional({ values: "null" }).isInt({ min: 0 }).withMessage("Age limits are not valid").toInt().custom(ageRange),
     body("maxAge").optional({ values: "null" }).isInt({ min: 1 }).withMessage("Age limits are not valid").toInt().custom(ageRange),
     body("houseId").optional({ values: "null" }).isUUID().withMessage("Valid house ID is required"),
+    // Guardianes por puntos: null = se deduce del tipo. Ver config/guardianes.js.
+    body("category")
+      .optional({ values: "null" })
+      .custom((v) => {
+        if (!normalizarCategoria(v)) throw new Error("Invalid category");
+        return true;
+      })
+      .customSanitizer((v) => normalizarCategoria(v)),
+    body("points").optional({ values: "null" }).isInt({ min: 0, max: 10 }).withMessage("points must be 0-10").toInt(),
   ];
 };
 

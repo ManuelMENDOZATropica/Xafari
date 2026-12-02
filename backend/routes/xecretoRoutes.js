@@ -12,7 +12,7 @@ const controller = makeController({
   toDTO: toXecretoDTO,
   key: "xecreto",
   label: "Xecreto",
-  fields: [...["name", "description", "location", "isActive", "minAge", "maxAge", "houseId"], "clues"],
+  fields: [...["name", "description", "location", "isActive", "minAge", "maxAge", "houseId", "category", "points"], "clues"],
 });
 
 const router = catalogRouter(controller, {

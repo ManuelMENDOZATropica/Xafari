@@ -1,0 +1,39 @@
+{
+  "guardianesBoard": {
+    "title": "Guardians",
+    "menu": "Guardians",
+    "despiertos": "{{count}} of {{total}} Guardians awake",
+    "estado": {
+      "petrificado": "Petrified",
+      "agrietado": "Waking up",
+      "despierto": "Awake"
+    },
+    "faltanPuntos_one": "You need 1 more point",
+    "faltanPuntos_other": "You need {{count}} more points",
+    "faltanCasa_one": "You need 1 more point from {{casa}}",
+    "faltanCasa_other": "You need {{count}} more points from {{casa}}",
+    "pistaXecreto": "Follow the clue to its Xecreto",
+    "yaDespierto": "Awake",
+    "loading": "Looking for the Guardians…",
+    "error": "We couldn't reach the Guardians. Check your connection.",
+    "retry": "Try again",
+    "close": "Close"
+  },
+  "recompensa": {
+    "gran": "Great discovery",
+    "descubrimiento": "Discovery",
+    "hallazgo": "Find"
+  },
+  "guardianDormido": {
+    "title": "Guardian {{name}} is still asleep",
+    "titleGenerico": "This Guardian is still asleep",
+    "casa_one": "To wake it up you need 1 more point from {{casa}}.",
+    "casa_other": "To wake it up you need {{count}} more points from {{casa}}.",
+    "mixto": "To wake it up you need {{faltan}} more points; {{propios}} must come from {{casa}}.",
+    "puntos_one": "To wake it up you need 1 more point.",
+    "puntos_other": "To wake it up you need {{count}} more points.",
+    "suCasa": "its house",
+    "hint": "Enjoy more experiences and scan this Xecreto again: your code will still work.",
+    "verGuardianes": "See Guardians"
+  }
+}

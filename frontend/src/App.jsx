@@ -107,6 +107,8 @@ function App() {
   const [progress, setProgress] = useState(EMPTY_PROGRESS);
   const [progressReady, setProgressReady] = useState(false);
   const [familyTree, setFamilyTree] = useState(null);
+  // Estado de los Guardianes (GET /user/guardianes): {modo, despiertos, total, guardianes}.
+  const [guardianes, setGuardianes] = useState(null);
   const [pendingCount, setPendingCount] = useState(0);
 
   const [soundSetting, setSoundSetting] = useState(() => localStorage.getItem("soundSetting") || "full");
@@ -133,6 +135,7 @@ function App() {
     setTokenState(null);
     setUser(EMPTY_USER);
     setFamilyTree(null);
+    setGuardianes(null);
   }, []);
 
   // Inicia sesión con la respuesta de /login o /users (registro).
@@ -185,7 +188,7 @@ function App() {
   const activitiesByName = useMemo(() => {
     const map = {};
     (activities || []).forEach((a) => {
-      map[a.name] = { id: a.id, type: a.type, name: a.name };
+      map[a.name] = { id: a.id, type: a.type, name: a.name, category: a.category ?? null, points: a.points ?? 0 };
     });
     return map;
   }, [activities]);
@@ -193,14 +196,28 @@ function App() {
   const activitiesById = useMemo(() => {
     const map = {};
     (activities || []).forEach((a) => {
-      map[a.id] = { id: a.id, type: a.type, name: a.name };
+      map[a.id] = { id: a.id, type: a.type, name: a.name, category: a.category ?? null, points: a.points ?? 0 };
     });
     return map;
   }, [activities]);
 
+  // ── Guardianes (Trophy Board) ─────────────────────────────────────────────
+  const refreshGuardianes = useCallback(async () => {
+    if (!getStoredToken()) return null;
+    try {
+      const data = await api.get("/user/guardianes");
+      setGuardianes(data);
+      return data;
+    } catch (err) {
+      if (!(err instanceof ApiError && err.status === 401)) console.warn("No se pudo cargar el estado de los Guardianes:", err);
+      return null;
+    }
+  }, []);
+
   // ── Progreso del usuario desde BD (GET /user) ─────────────────────────────
   const syncUserProgress = useCallback(async () => {
     if (!getStoredToken()) return;
+    refreshGuardianes();
     try {
       const data = await api.get("/user");
       const dbUser = data.user || data;
@@ -223,13 +240,14 @@ function App() {
       if (!(err instanceof ApiError && err.status === 401)) console.warn("No se pudo sincronizar el progreso:", err);
       setProgressReady(true);
     }
-  }, []);
+  }, [refreshGuardianes]);
 
   // Un solo sync por sesión (el login ya no lo dispara por su cuenta).
   useEffect(() => {
     if (!token) {
       setProgress(EMPTY_PROGRESS);
       setProgressReady(false);
+      setGuardianes(null);
       return;
     }
     setProgressReady(false);
@@ -253,13 +271,15 @@ function App() {
     if (done.length || rejected.length) {
       // El servidor es la fuente de verdad: refresca para quitar lo rechazado.
       if (rejected.length) syncUserProgress();
-      else
+      else {
         done.forEach((item) => {
           const act = activitiesByIdRef.current[item.activityId];
           if (act) setProgress((p) => markCompleted(p, act));
         });
+        refreshGuardianes();
+      }
     }
-  }, [userId, syncUserProgress]);
+  }, [userId, syncUserProgress, refreshGuardianes]);
 
   useEffect(() => {
     if (!token || !userId) return;
@@ -293,6 +313,7 @@ function App() {
       try {
         const data = await api.post("/user-activities", progressQueue.buildBody(payload));
         setProgress((p) => markCompleted(p, activity));
+        refreshGuardianes();
         return { ok: true, activity, data };
       } catch (err) {
         if (err instanceof ApiError && err.retryable && !queue) {
@@ -309,10 +330,11 @@ function App() {
           status: err.status,
           error: err.code || err.message,
           retryAfter: err.data?.retryAfter,
+          data: err.data,
         };
       }
     },
-    [activitiesById, activitiesByName, userId]
+    [activitiesById, activitiesByName, userId, refreshGuardianes]
   );
 
   const saveActivityRating = useCallback(
@@ -380,6 +402,8 @@ function App() {
       calificacionesChecklist: progress.calChecklist,
       familyTree,
       setFamilyTree,
+      guardianes,
+      refreshGuardianes,
       soundSetting,
       setSoundSetting,
       musicEnabled,
@@ -405,6 +429,8 @@ function App() {
       pendingCount,
       progress,
       familyTree,
+      guardianes,
+      refreshGuardianes,
       soundSetting,
       musicEnabled,
       triggerClickFeedback,

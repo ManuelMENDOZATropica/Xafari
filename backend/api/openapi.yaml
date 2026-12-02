@@ -31,6 +31,8 @@ components:
         error: { type: string }
         details: { type: array, items: { type: string } }
         retryAfter: { type: integer, description: "Solo en 429 cooldown y 400 wrong_answer" }
+        faltan: { type: integer, description: "Solo en 409 guardian_dormido: puntos que le faltan al Guardián" }
+        faltanPropios: { type: integer, description: "Solo en 409 guardian_dormido: de esos, cuántos deben ser de su casa" }
     Avatar:
       type: object
       additionalProperties: true
@@ -110,6 +112,11 @@ components:
         minAge: { type: integer, nullable: true }
         maxAge: { type: integer, nullable: true }
         houseId: { type: string, format: uuid, nullable: true }
+        category:
+          type: string
+          enum: [Hospedaje, Xperiencia, Restaurante, Xelfie, Parque, Farming, Xecreto, Especial]
+          description: "Efectiva: la guardada o la del tipo (Event → Restaurante). Ver CONTRATO-API §10."
+        points: { type: integer, description: "Efectivos (0–10): los guardados o los de la categoría. Xecreto/Especial = 0. Estrellas en el front." }
     ActivityInput:
       type: object
       required: [name, description, location]
@@ -121,6 +128,8 @@ components:
         minAge: { type: integer, nullable: true }
         maxAge: { type: integer, nullable: true }
         houseId: { type: string, format: uuid, nullable: true }
+        category: { type: string, nullable: true, description: "Hospedaje|Xperiencia|Restaurante|Xelfie|Parque|Farming|Xecreto|Especial (alias: Tour, Parque/Tour → Parque). null = del tipo" }
+        points: { type: integer, minimum: 0, maximum: 10, nullable: true, description: "null = puntos de la categoría" }
     Subtype:
       allOf:
         - $ref: "#/components/schemas/Activity"
@@ -157,6 +166,36 @@ components:
         xecretos: { type: integer }
         xelfies: { type: integer }
         esYo: { type: boolean, description: "Solo si viene token y la fila es del usuario" }
+    Guardian:
+      type: object
+      properties:
+        key: { type: string, example: xecreto4, description: "Nombre de su actividad Xecreto" }
+        nombre: { type: string, example: Guacamaya }
+        casa: { type: string, nullable: true, example: Casa Fuego }
+        elemento: { type: string, nullable: true, example: Fuego }
+        activityId: { type: string, format: uuid, nullable: true, description: "Id de su Xecreto" }
+        estado: { type: string, enum: [petrificado, agrietado, despierto], description: "agrietado solo en modo puntos" }
+        puntos: { type: integer, nullable: true, description: "null en modo xecreto" }
+        propios: { type: integer, nullable: true }
+        minimoPropios: { type: integer, nullable: true, description: "min(MIN_PROPIOS, lo que su casa puede dar)" }
+        faltan: { type: integer, nullable: true }
+        faltanPropios: { type: integer, nullable: true }
+        sugerencia:
+          type: object
+          nullable: true
+          description: "Datos (no frases) para que el front arme el texto con i18n. null si está despierto."
+          properties:
+            tipo: { type: string, enum: [casa, puntos, xecreto] }
+            casa: { type: string, description: "Solo tipo=casa" }
+            elemento: { type: string, description: "Solo tipo=casa" }
+            puntos: { type: integer, description: "tipo=casa: faltanPropios; tipo=puntos: faltan" }
+    GuardianesResponse:
+      type: object
+      properties:
+        modo: { type: string, enum: [xecreto, puntos] }
+        despiertos: { type: integer }
+        total: { type: integer, example: 10 }
+        guardianes: { type: array, items: { $ref: "#/components/schemas/Guardian" } }
 
 paths:
   /health:
@@ -250,6 +289,16 @@ paths:
       summary: Borrar la cuenta propia
       responses: { "200": { description: OK } }
 
+  /user/guardianes:
+    get:
+      summary: Estado de los 10 Guardianes del usuario del token (Trophy Board)
+      description: |
+        Modo según GUARDIANES_MODO (xecreto por defecto). En modo xecreto: petrificado|despierto y campos
+        de puntos en null. En modo puntos: reparto de puntos (CONTRATO-API §10).
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/GuardianesResponse" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+
   /user/password:
     put:
       summary: Cambiar contraseña. Invalida los tokens anteriores.
@@ -295,6 +344,7 @@ paths:
         "400": { $ref: "#/components/responses/Error" }
         "403": { description: "invalid_code", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "404": { $ref: "#/components/responses/Error" }
+        "409": { description: "guardian_dormido (solo modo puntos, Xecreto de un Guardián petrificado). Body {error, faltan, faltanPropios}. No se registra; el QR sigue valiendo.", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "429": { description: "cooldown", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
   /user-activities/{activityId}:
     get:

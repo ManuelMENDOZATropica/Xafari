@@ -1,0 +1,42 @@
+// Textos de los Guardianes a partir de los DATOS del servidor (GET /user/guardianes
+// y el 409 guardian_dormido). Nunca se muestran tablas ni totales de puntos.
+import { GUARDIANES } from "@/data/guardianes";
+
+/** "Casa Fuego" / "House Fuego" según idioma; respaldo: nombre que mande el servidor. */
+export function nombreCasa(t, { elemento, casa } = {}) {
+  if (elemento) return t("registerFlow.casaLabel", { name: elemento });
+  return casa || t("guardianDormido.suCasa");
+}
+
+/** Imagen completa del Guardián (public/guardianes/*.webp). */
+export function imagenGuardian(key) {
+  const g = GUARDIANES[key];
+  return g ? g.img.replace("/arbol/guardianes/", "/guardianes/") : null;
+}
+
+/** Línea corta del Trophy Board para un Guardián. */
+export function textoSugerencia(t, g) {
+  if (!g || g.estado === "despierto") return t("guardianesBoard.yaDespierto");
+  const s = g.sugerencia;
+  if (!s || s.tipo === "xecreto") return t("guardianesBoard.pistaXecreto");
+  if (s.tipo === "casa") {
+    return t("guardianesBoard.faltanCasa", { count: s.puntos ?? g.faltanPropios ?? 0, casa: nombreCasa(t, s) });
+  }
+  return t("guardianesBoard.faltanPuntos", { count: s.puntos ?? g.faltan ?? 0 });
+}
+
+/**
+ * Mensaje del 409 guardian_dormido.
+ * @param {{faltan:number, faltanPropios:number}} info  Body del 409.
+ * @param {object} [guardian]  Fila de GET /user/guardianes (para la casa), si se tiene.
+ */
+export function textoDormido(t, info = {}, guardian = null) {
+  const faltan = Number(info.faltan) || 0;
+  const propios = Number(info.faltanPropios) || 0;
+  const casa = nombreCasa(t, guardian || {});
+  let body;
+  if (propios > 0 && faltan > propios) body = t("guardianDormido.mixto", { faltan, propios, casa });
+  else if (propios > 0) body = t("guardianDormido.casa", { count: propios, casa });
+  else body = t("guardianDormido.puntos", { count: faltan });
+  return `${body} ${t("guardianDormido.hint")}`;
+}

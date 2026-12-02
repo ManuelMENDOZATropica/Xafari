@@ -1,4 +1,6 @@
-// Campos públicos de una actividad.
+const { categoriaDe, puntosDe } = require("../config/guardianes");
+
+// Campos públicos de una actividad. category/points = efectivos (deducidos del tipo si son null).
 exports.toActivityDTO = (a) =>
   a
     ? {
@@ -11,6 +13,8 @@ exports.toActivityDTO = (a) =>
         minAge: a.minAge,
         maxAge: a.maxAge,
         houseId: a.houseId || null,
+        category: categoriaDe(a),
+        points: puntosDe(a),
       }
     : null;
 
@@ -28,6 +32,8 @@ exports.flattenSubtype = (row, type, extra = {}) => {
     minAge: activity ? activity.minAge : null,
     maxAge: activity ? activity.maxAge : null,
     houseId: activity ? activity.houseId : null,
+    category: activity ? activity.category : null,
+    points: activity ? activity.points : null,
     ...extra,
     activity,
   };

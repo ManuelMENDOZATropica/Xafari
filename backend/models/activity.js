@@ -29,6 +29,18 @@ const activity = database.define("activity", {
     type: DataTypes.BOOLEAN,
     defaultValue: true,
   },
+  // Guardianes por puntos (config/guardianes.js). Null = se deduce del tipo.
+  category: {
+    type: DataTypes.STRING(32),
+    allowNull: true,
+    defaultValue: null,
+  },
+  points: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    defaultValue: null,
+    validate: { isInt: true, min: 0 },
+  },
   minAge: {
     type: DataTypes.INTEGER,
     allowNull: true,

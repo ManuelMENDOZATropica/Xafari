@@ -72,3 +72,31 @@ Backend y frontend deben cumplir esto. Si algo no cuadra, se ajusta AQUÍ primer
 - El front usa `GET /user` (no `/users/:id`) para el progreso y `GET /family-trees/:id` para la familia.
 - QR de familia: el canvas codifica el `inviteToken` tal cual; el escáner también acepta una URL con `?invite=<token>`.
 - Leaderboard: el front manda `periodo=hoy|mes|total` y marca la fila con `esYo`.
+
+## 10. Guardianes por puntos ("contrapropuesta", 2 dic 2026)
+Detrás de un interruptor. Config en `backend/config/guardianes.js`; modo por env `GUARDIANES_MODO=xecreto|puntos` (default `xecreto`; cualquier otro valor = `xecreto`). Se lee en cada petición.
+
+- **Modo `xecreto` (default):** todo como hoy. Escanear el QR de un Xecreto despierta a su Guardián.
+- **Modo `puntos`:** el Xecreto de un Guardián solo se registra cuando el Guardián juntó sus puntos.
+
+**Datos.** `activities.category` (string) y `activities.points` (int ≥ 0), opcionales (migración `20261202-01-guardianes-puntos`). Si son null se deducen: `Xperiencia→Xperiencia`, `Event→Restaurante` (checklist gastronómico), `Xelfie→Xelfie`, `Xecreto→Xecreto`; puntos = los de la categoría. Categorías y puntos por defecto: Hospedaje 3, Xperiencia 2, Restaurante 2, Xelfie 2, Parque 2 (alias `Tour`, `Parque/Tour`), Farming 1, Xecreto 0, Especial 0. **Xecreto y Especial nunca suman**, aunque traigan `points`. Admin puede mandar `category`/`points` (0–10, o null) en POST/PUT de `/xelfies`, `/xperiencias`, `/events`, `/xecretos`; categoría desconocida → 400. El seed llena `category`/`points` solo donde están vacíos (no pisa lo cargado). Cuando llegue el inventario real basta con cargar casa (`houseId`), `category` y, si difiere, `points`.
+
+**Reglas (modo puntos).**
+1. Cada Guardián pide `PUNTOS_POR_GUARDIAN` = 10.
+2. Al menos `MIN_PROPIOS` = 4 deben ser de su casa. **Mínimo efectivo** = `min(4, puntos propios que su casa puede dar)`, donde "puede dar" = suma por categoría de los puntos de las actividades activas de esa casa, cada categoría topada a 4, + Hospedaje si es la casa del huésped. Con el catálogo actual Agua, Fuego, Eclipse y Luna solo ofrecen 1 Xperiencia (2 pts) → su mínimo efectivo es 2 (o 4 para quien se hospeda en esa casa).
+3. Tope `MAX_POR_CATEGORIA` = 4 puntos de una misma categoría por Guardián (propios + ajenos).
+4. Hospedaje: el huésped recibe 3 puntos propios (categoría Hospedaje) para el Guardián de su `user.casa` (se acepta `"fuego"`, `"Casa Fuego"`, sin acentos/mayúsculas). No hay actividad que marcar.
+5. Un punto cuenta para un solo Guardián. Los puntos son unidades: una actividad de 2 puede repartirse 1 y 1.
+6. Reparto determinista: (a) cada casa llena a su Guardián con sus puntos propios (tope por categoría, máx. 10); (b) el excedente y los puntos de actividades sin casa van a una bolsa que conserva la categoría; (c) la bolsa se reparte punto por punto al Guardián con más puntos (más cerca de completarse) que aún acepte ajenos (máx. `10 − mínimo efectivo`) y tenga cupo en alguna categoría de la bolsa; empate → orden xecreto1..xecreto10. De la bolsa se toma primero la categoría con más puntos (empate → orden de categorías del config). Puntos que nadie puede recibir se pierden.
+7. Estados: `petrificado` (faltan puntos o faltan propios), `agrietado` (10 puntos con su mínimo propio, sin escanear), `despierto` (su Xecreto está registrado; también los escaneados antes de cambiar de modo).
+8. `POST /user-activities` con un Xecreto de Guardián `petrificado` → `409 {error:"guardian_dormido", faltan, faltanPropios}` y NO se registra; el QR sigue valiendo cuando junte los puntos. Orden de validaciones: 404/inactiva → `invalid_code` (403) → ya completada (200 idempotente) → 409.
+
+**Límite del catálogo actual (seed):** 17 Xperiencias (34 pts) + 20 platillos de Casa Tierra (40) + 8 Xelfies de Casa Viento (16) + Hospedaje 3 = 93 puntos, en solo 3 categorías. Aun completando todo, un huésped llega a **7 de 10** Guardianes agrietados (Eclipse, Luna y a veces Fuego/Agua se quedan cortos). Se arregla con el inventario real (casa/categoría/puntos de las 132 experiencias).
+
+**`GET /user/guardianes`** (auth) → `{modo, despiertos, total:10, guardianes:[{key:"xecreto1", nombre, casa, elemento, activityId, estado, puntos, propios, minimoPropios, faltan, faltanPropios, sugerencia}]}`.
+- `sugerencia` son datos, no frases (el front arma el texto con i18n): `{tipo:"casa", casa, elemento, puntos:faltanPropios}` | `{tipo:"puntos", puntos:faltan}` | `{tipo:"xecreto"}` (ya agrietado, o petrificado en modo xecreto) | `null` (despierto).
+- Modo xecreto: `estado` ∈ `petrificado|despierto`; `puntos`, `propios`, `minimoPropios`, `faltan`, `faltanPropios` = null.
+
+**`GET /activities`** (y los subtipos) exponen `category` y `points` **efectivos**. El front pinta estrellas solo en modo puntos: ★★★ Gran descubrimiento (≥3), ★★ Descubrimiento (2), ★ Hallazgo (1); 0 = sin estrellas.
+
+**Frontend.** Trophy Board en el Árbol de la Vida (submenú Árbol → "Guardianes"): petrificado = piedra gris, agrietado = grietas y color parcial, despierto = color. Texto por Guardián: "Te faltan N puntos" / "Te faltan N puntos de Casa X" / "Sigue la pista de su Xecreto". Nunca muestra tablas ni totales de puntos. El 409 se explica en `/q/:activityId` y en el escáner. Sin red, un Xecreto encolado que luego da 409 se descarta y se re-sincroniza (como cualquier 4xx).

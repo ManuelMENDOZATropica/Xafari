@@ -10,7 +10,7 @@ const controller = makeController({
   toDTO: toXperienciaDTO,
   key: "xperiencia",
   label: "Xperiencia",
-  fields: [...["name", "description", "location", "isActive", "minAge", "maxAge", "houseId"], "isValidable", "correctAnswer"],
+  fields: [...["name", "description", "location", "isActive", "minAge", "maxAge", "houseId", "category", "points"], "isValidable", "correctAnswer"],
 });
 
 module.exports = catalogRouter(controller, {

@@ -1,6 +1,7 @@
 import { useContext, useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import XafariContext from "./XafariContext";
+import Recompensa from "@/components/Recompensa";
 import { useTranslation } from "react-i18next";
 import QRScannerModal from "./QRScannerModal";
 
@@ -115,12 +116,15 @@ export default function Xelfies({ onOpenMapa }) {
                     >
                       {/* Header: título + checkbox */}
                       <div className="flex items-start justify-between px-4 pt-4 pb-1">
-                        <h2
-                          className="flex-1 pr-3 text-sm font-bold leading-tight"
-                          style={{ color: "#3D1A00" }}
-                        >
-                          {t(`xelfiePlaces.${xelfie.activityName}.title`, { defaultValue: xelfie.lugar })}
-                        </h2>
+                        <div className="flex-1 pr-3">
+                          <h2
+                            className="text-sm font-bold leading-tight"
+                            style={{ color: "#3D1A00" }}
+                          >
+                            {t(`xelfiePlaces.${xelfie.activityName}.title`, { defaultValue: xelfie.lugar })}
+                          </h2>
+                          <Recompensa activityName={xelfie.activityName} className="mt-1" />
+                        </div>
 
                         {/* Checkbox — mismo icono que Xperiencias */}
                         <div className="relative flex-shrink-0 w-[34px] h-[34px]">

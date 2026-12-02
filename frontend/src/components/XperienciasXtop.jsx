@@ -2,6 +2,7 @@ import { useState, useEffect, useContext, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import XafariContext from "./XafariContext";
+import Recompensa from "@/components/Recompensa";
 import CloseIcon from "./CloseIcon";
 
 const xperiencias = [
@@ -385,9 +386,12 @@ export default function XperienciasXtop({ onClose }) {
                   <div className="relative rounded-2xl overflow-hidden shadow-md" style={{ backgroundColor: "rgba(242, 232, 218, 1)" }}>
                     {/* Header row: title + checkbox */}
                     <div className="flex items-start justify-between px-4 pt-4 pb-1">
-                      <h2 className="flex-1 pr-3 text-sm font-bold leading-tight" style={{ color: "#3D1A00" }}>
-                        {t(`xpPlaces.${xp.insignia}`, { defaultValue: xp.lugar })}
-                      </h2>
+                      <div className="flex-1 pr-3">
+                        <h2 className="text-sm font-bold leading-tight" style={{ color: "#3D1A00" }}>
+                          {t(`xpPlaces.${xp.insignia}`, { defaultValue: xp.lugar })}
+                        </h2>
+                        <Recompensa activityName={xp.insignia} className="mt-1" />
+                      </div>
                       <div className="relative flex-shrink-0 w-[34px] h-[34px]">
                         {/* Checkbox base — siempre visible */}
                         <img

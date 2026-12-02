@@ -3,9 +3,12 @@ const database = require("../config/database");
 const env = require("../config/env");
 const { Activity, UserActivity, Xperiencia } = require("../models");
 const { isValidActivityCode } = require("../utils/tokens");
+const guardianesCfg = require("../config/guardianes");
+const guardianService = require("./guardianService");
 const {
   BadRequestError,
   ForbiddenError,
+  ResourceConflictError,
   ResourceNotFoundError,
   TooManyRequestsError,
 } = require("../utils/errors");
@@ -30,7 +33,7 @@ exports.complete = async (userId, { activityId, code, answer }) => {
 
   const result = await database.transaction(async (transaction) => {
     const activity = await Activity.findByPk(activityId, {
-      attributes: ["id", "type", "isActive"],
+      attributes: ["id", "name", "type", "isActive"],
       include: [{ model: Xperiencia, attributes: ["id", "correctAnswer"] }],
       transaction,
     });
@@ -48,6 +51,17 @@ exports.complete = async (userId, { activityId, code, answer }) => {
       lock: transaction.LOCK.UPDATE,
     });
     if (existing && existing.completedAt) return { userActivity: existing, created: false };
+
+    // Modo "puntos": el Xecreto de un Guardián petrificado no se registra (el QR sigue valiendo).
+    if (activity.type === "Xecreto" && guardianesCfg.modo() === "puntos") {
+      const { guardianes } = await guardianService.estadoDeUsuario(userId, { transaction, modo: "puntos" });
+      const g = guardianes.find((x) => x.activityId === activity.id);
+      if (g && g.estado === "petrificado") {
+        const err = new ResourceConflictError("guardian_dormido");
+        err.extra = { faltan: g.faltan, faltanPropios: g.faltanPropios };
+        throw err;
+      }
+    }
 
     const now = new Date();
     const correctAnswer = activity.xperiencium && activity.xperiencium.correctAnswer;
