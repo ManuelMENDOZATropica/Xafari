@@ -79,8 +79,15 @@
     "mensaje": "La guacamaya te felicita por tu registro y tu esfuerzo"
   },
   "tutorial": {
-    "arbol": "Este es el árbol de la vida!",
-    "tap": "Toca para continuar"
+    "arbol": "¡Este es el Árbol de la Vida!",
+    "tap": "Toca para continuar",
+    "xperienciasTexto": "Las Xperiencias son actividades del hotel con una pregunta al final. Vívela, responde y gana su insignia para tu árbol.",
+    "xperienciasCta": "Elige una Xperiencia y empieza a llenar tu árbol.",
+    "xelfiesTexto": "Los Xelfies son los mejores rincones para una foto. Busca el código QR del lugar, escanéalo y guarda el recuerdo en tu colección.",
+    "xelfiesCta": "Encuentra tu primer Xelfie y sonríe.",
+    "xecretosTexto": "Diez Guardianes duermen convertidos en piedra. Cada uno esconde un Xecreto en el hotel: encuentra su código, escanéalo y despiértalo.",
+    "xecretosTextoPuntos": "Diez Guardianes duermen convertidos en piedra. Completa experiencias para juntar sus puntos; cuando uno se agriete, sigue la pista de su Xecreto y escanéalo para despertarlo.",
+    "xecretosCta": "¿Cuántos Guardianes vas a despertar?"
   },
   "loading": "Cargando…",
   "logout": "Cerrar sesión",

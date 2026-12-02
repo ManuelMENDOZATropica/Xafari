@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
@@ -8,10 +8,12 @@ import Xelfies from "@/components/xelfies";
 import XecretosCards from "@/components/XecretosCards";
 import SoundMenu from "@/components/SoundMenu";
 import { takeReturnTo } from "@/lib/returnTo";
+import XafariContext from "@/components/XafariContext";
 
 export default function TutorialArbol() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { guardianes } = useContext(XafariContext);
   const [step, setStep] = useState(0);
 
   const handleTap = () => {
@@ -90,7 +92,7 @@ export default function TutorialArbol() {
                 margin: 0,
                 padding: "0 24px",
               }}>
-                {t("tutorial.arbol") || "¡Este es el árbol de la vida!"}
+                {t("tutorial.arbol")}
               </p>
             </div>
 
@@ -250,7 +252,7 @@ export default function TutorialArbol() {
                   margin: 0,
                   marginBottom: "16px",
                 }}>
-                  Texto descriptivo sobre las actividades que se encuentran aquí y la mecánica para obtenerlos.
+                  {t("tutorial.xperienciasTexto")}
                 </p>
                 <p style={{
                   color: "#F7F3EA",
@@ -260,7 +262,7 @@ export default function TutorialArbol() {
                   lineHeight: "1.5",
                   margin: 0,
                 }}>
-                  Call to Action.
+                  {t("tutorial.xperienciasCta")}
                 </p>
               </div>
             </div>
@@ -381,7 +383,7 @@ export default function TutorialArbol() {
                   margin: 0,
                   marginBottom: "16px",
                 }}>
-                  Texto descriptivo sobre las actividades que se encuentran aquí y la mecánica para obtenerlos.
+                  {t("tutorial.xelfiesTexto")}
                 </p>
                 <p style={{
                   color: "#F7F3EA",
@@ -391,7 +393,7 @@ export default function TutorialArbol() {
                   lineHeight: "1.5",
                   margin: 0,
                 }}>
-                  Call to Action.
+                  {t("tutorial.xelfiesCta")}
                 </p>
               </div>
             </div>
@@ -512,7 +514,7 @@ export default function TutorialArbol() {
                   margin: 0,
                   marginBottom: "16px",
                 }}>
-                  Texto descriptivo sobre las actividades que se encuentran aquí y la mecánica para obtenerlos.
+                  {t(guardianes?.modo === "puntos" ? "tutorial.xecretosTextoPuntos" : "tutorial.xecretosTexto")}
                 </p>
                 <p style={{
                   color: "#F7F3EA",
@@ -522,7 +524,7 @@ export default function TutorialArbol() {
                   lineHeight: "1.5",
                   margin: 0,
                 }}>
-                  Call to Action.
+                  {t("tutorial.xecretosCta")}
                 </p>
               </div>
             </div>

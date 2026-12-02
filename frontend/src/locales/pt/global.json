@@ -80,7 +80,14 @@
   },
   "tutorial": {
     "arbol": "Esta é a árvore da vida!",
-    "tap": "Toque para continuar"
+    "tap": "Toque para continuar",
+    "xperienciasTexto": "As Xperiencias são atividades do hotel com uma pergunta no final. Viva, responda e ganhe a insígnia para a sua árvore.",
+    "xperienciasCta": "Escolha uma Xperiencia e comece a encher a sua árvore.",
+    "xelfiesTexto": "Os Xelfies são os melhores cantinhos para uma foto. Encontre o código QR do lugar, escaneie e guarde a lembrança na sua coleção.",
+    "xelfiesCta": "Encontre o seu primeiro Xelfie e sorria.",
+    "xecretosTexto": "Dez Guardiões dormem transformados em pedra. Cada um esconde um Xecreto no hotel: encontre o código, escaneie e desperte-o.",
+    "xecretosTextoPuntos": "Dez Guardiões dormem transformados em pedra. Complete experiências para juntar os pontos; quando um rachar, siga a pista do seu Xecreto e escaneie para despertá-lo.",
+    "xecretosCta": "Quantos Guardiões você vai despertar?"
   },
   "loading": "Carregando…",
   "logout": "Sair",

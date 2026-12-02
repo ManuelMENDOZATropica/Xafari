@@ -80,7 +80,14 @@
   },
   "tutorial": {
     "arbol": "This is the tree of life!",
-    "tap": "Tap to continue"
+    "tap": "Tap to continue",
+    "xperienciasTexto": "Xperiencias are hotel activities with a question at the end. Live it, answer, and earn its badge for your tree.",
+    "xperienciasCta": "Pick an Xperiencia and start filling your tree.",
+    "xelfiesTexto": "Xelfies are the best spots for a photo. Find the place's QR code, scan it, and keep the memory in your collection.",
+    "xelfiesCta": "Find your first Xelfie and smile.",
+    "xecretosTexto": "Ten Guardians sleep, turned to stone. Each one hides a Xecreto in the hotel: find its code, scan it, and wake it up.",
+    "xecretosTextoPuntos": "Ten Guardians sleep, turned to stone. Complete experiences to gather their points; when one cracks, follow its Xecreto's clue and scan it to wake it up.",
+    "xecretosCta": "How many Guardians will you wake?"
   },
   "loading": "Loading…",
   "logout": "Log out",
