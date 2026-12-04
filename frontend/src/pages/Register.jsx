@@ -6,6 +6,7 @@ import SoundMenu from "../components/SoundMenu";
 import CloseIcon from "@/components/CloseIcon";
 import DateDropdown from "@/components/DateDropdown";
 import { api, ApiError } from "@/lib/api";
+import { asset } from "@/lib/assets";
 
 
 const INPUT_OVERLAY_STYLE = {
@@ -73,7 +74,7 @@ function TextfieldWrapper({ children }) {
   return (
     <div style={{ position: "relative", width: "303px", height: "44px" }}>
       <img
-        src="/iconos/Textfield.png"
+        src={asset("/iconos/Textfield.png")}
         alt=""
         draggable={false}
         style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "fill" }}
@@ -143,7 +144,7 @@ export default function Register() {
   useEffect(() => {
     PRELOAD_TEXTFIELDS.forEach((src) => {
       const img = new Image();
-      img.src = src;
+      img.src = asset(src);
     });
   }, []);
   const { t } = useTranslation();
@@ -568,7 +569,7 @@ export default function Register() {
         style={{
           position: "fixed",
           inset: 0,
-          backgroundImage: "url('/img/patron.svg')",
+          backgroundImage: `url("${asset("/img/patron.svg")}")`,
           backgroundRepeat: "repeat",
           backgroundSize: "1162px 1117px",
           backgroundPosition: "center",

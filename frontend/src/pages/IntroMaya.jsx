@@ -2,6 +2,7 @@ import { useMemo, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
+import { asset } from "@/lib/assets";
 
 export default function IntroMaya() {
   const { t } = useTranslation();
@@ -52,7 +53,7 @@ export default function IntroMaya() {
           <AnimatePresence mode="wait">
             <motion.img
               key={`img-${currentStep}`}
-              src={steps[currentStep].image}
+              src={asset(steps[currentStep].image)}
               alt={steps[currentStep].alt}
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -81,7 +82,7 @@ export default function IntroMaya() {
           }}
         >
           <img
-            src="/intro/contenedorTextoIntro.webp"
+            src={asset("/intro/contenedorTextoIntro.webp")}
             alt=""
             style={{
               position: "absolute",

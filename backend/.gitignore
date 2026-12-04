@@ -152,3 +152,6 @@ qrcodes/
 .vercel
 .env*
 !.env.example
+
+# Archivos subidos desde el panel admin en local (sin Vercel Blob)
+uploads/

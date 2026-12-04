@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from "react";
 import XafariContext from "@/components/XafariContext";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { asset } from "@/lib/assets";
 
 export default function WelcomeToAvatarTransition() {
   const { t } = useTranslation();
@@ -29,7 +30,7 @@ export default function WelcomeToAvatarTransition() {
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-white font-apercu">
       <img
-        src="/img/fondoPrincipal.webp"
+        src={asset("/img/fondoPrincipal.webp")}
         alt={t("welcomeAvatarBackgroundAlt")}
         className="absolute inset-0 z-0 h-full w-full object-cover object-bottom"
       />
@@ -51,7 +52,7 @@ export default function WelcomeToAvatarTransition() {
 
       {animateWing && (
         <img
-          src="/intro/alaMaya.webp"
+          src={asset("/intro/alaMaya.webp")}
           alt={t("welcomeMayaWingAlt")}
           className="absolute bottom-0 left-0 z-50 h-full w-full object-cover animate-slide-wing-up-exit"
         />

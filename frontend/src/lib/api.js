@@ -67,14 +67,15 @@ export function setUnauthorizedHandler(fn) {
  * @param {string} path  Ruta relativa, p. ej. "/user-activities".
  * @param {object} [opts]
  * @param {string} [opts.method]
- * @param {any}    [opts.body]     Se serializa como JSON.
+ * @param {any}    [opts.body]     Se serializa como JSON (FormData se manda tal cual, multipart).
  * @param {boolean}[opts.auth]     Enviar el token si existe (default true).
  * @param {AbortSignal} [opts.signal]
  * @param {number} [opts.timeout]  ms antes de abortar (default 15 s).
  */
 export async function api(path, { method = "GET", body, auth = true, signal, timeout = DEFAULT_TIMEOUT } = {}) {
   const headers = { Accept: "application/json" };
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+  if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
   const token = auth ? getStoredToken() : null;
   if (token) headers.Authorization = `Bearer ${token}`;
 
@@ -91,7 +92,7 @@ export async function api(path, { method = "GET", body, auth = true, signal, tim
     res = await fetch(`${API_BASE}${path}`, {
       method,
       headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
       signal: controller.signal,
       cache: "no-store",
     });

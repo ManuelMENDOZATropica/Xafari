@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import XafariContext from "../components/XafariContext";
 import { api, ApiError } from "@/lib/api";
 import { takeReturnTo, takeSessionExpired } from "@/lib/returnTo";
+import { asset } from "@/lib/assets";
 
 export default function Login() {
   const { t } = useTranslation();
@@ -55,7 +56,7 @@ export default function Login() {
   return (
     <div className="relative h-full w-screen overflow-hidden font-apercu">
       <img
-        src="/img/fondoPrincipal.webp"
+        src={asset("/img/fondoPrincipal.webp")}
         alt=""
         className="absolute inset-0 w-full h-full object-cover object-bottom z-0"
       />
@@ -66,7 +67,7 @@ export default function Login() {
           className="bg-white/80 backdrop-blur-sm p-2 rounded-full shadow border border-gray-300 hover:bg-white transition-all active:scale-95"
           aria-label={t("back")}
         >
-          <img src="/iconos/icon_regresar.svg" alt="" className="w-6 h-6" />
+          <img src={asset("/iconos/icon_regresar.svg")} alt="" className="w-6 h-6" />
         </button>
       </div>
 

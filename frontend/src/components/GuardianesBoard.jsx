@@ -5,6 +5,7 @@ import XafariContext from "@/components/XafariContext";
 import CloseIcon from "@/components/CloseIcon";
 import { GUARDIANES } from "@/data/guardianes";
 import { imagenGuardian, nombreCasa, textoSugerencia } from "@/lib/guardianTexto";
+import { asset } from "@/lib/assets";
 
 // Textura de piedra (ruido) para el Guardián petrificado/agrietado.
 const PIEDRA =
@@ -34,8 +35,8 @@ const ESTILOS = {
 // Capa recortada a la silueta del Guardián (máscara = su propia imagen).
 function Silueta({ src, style, children }) {
   const mask = {
-    WebkitMaskImage: `url(${src})`,
-    maskImage: `url(${src})`,
+    WebkitMaskImage: `url("${src}")`,
+    maskImage: `url("${src}")`,
     WebkitMaskSize: "contain",
     maskSize: "contain",
     WebkitMaskPosition: "center",
@@ -128,7 +129,7 @@ function TarjetaGuardian({ g, t }) {
       </h3>
       <p className="mt-0.5 flex items-center justify-center gap-1 text-[11px]" style={{ color: "#5a3a18" }}>
         {g.elemento && (
-          <img src={`/iconos/icon_casa${String(g.elemento).toLowerCase()}.svg`} alt="" className="h-3.5 w-3.5 object-contain" />
+          <img src={asset(`/iconos/icon_casa${String(g.elemento).toLowerCase()}.svg`)} alt="" className="h-3.5 w-3.5 object-contain" />
         )}
         {casa}
       </p>

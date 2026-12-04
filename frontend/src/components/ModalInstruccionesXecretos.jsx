@@ -4,9 +4,11 @@ import { useTranslation } from "react-i18next";
 import { createPortal } from "react-dom";
 import CloseIcon from "./CloseIcon";
 
-import pistaImg from "/instruccionesXecretos/pista.webp";
-import escaneaImg from "/instruccionesXecretos/escanea.webp";
-import descubreImg from "/instruccionesXecretos/descubre.webp";
+// Rutas de public/ (se resuelven con asset() al pintar: pueden tener reemplazo en /admin).
+const pistaImg = "/instruccionesXecretos/pista.webp";
+const escaneaImg = "/instruccionesXecretos/escanea.webp";
+const descubreImg = "/instruccionesXecretos/descubre.webp";
+import { asset } from "@/lib/assets";
 
 const slides = [
   { src: pistaImg, labelKey: "lee_hint" },
@@ -68,7 +70,7 @@ export default function ModalInstruccionesXecretos({ show, onClose }) {
               <AnimatePresence initial={false} custom={index}>
                 <motion.img
                   key={index}
-                  src={slides[index].src}
+                  src={asset(slides[index].src)}
                   alt={t(slides[index].labelKey)}
                   className="w-full h-full object-contain select-none"
                   initial={{ x: 100, opacity: 0 }}

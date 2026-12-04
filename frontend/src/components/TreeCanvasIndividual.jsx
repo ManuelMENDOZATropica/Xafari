@@ -10,6 +10,7 @@ import {
   checklistPositions,
   centerOf,
 } from "@/data/arbol";
+import { asset } from "@/lib/assets";
 
 // ─── constantes del canvas ───────────────────────────────────────────────────
 const INITIAL_SCALE = 0.17;
@@ -39,7 +40,7 @@ const BADGE_POP = {
 function Badge({ pos, reciente }) {
   return (
     <motion.img
-      src={pos.src}
+      src={asset(pos.src)}
       alt=""
       decoding="async"
       draggable={false}
@@ -149,7 +150,7 @@ export default function TreeCanvasIndividual({
           className="relative"
         >
           <img
-            src="/arbol/arbol.webp"
+            src={asset("/arbol/arbol.webp")}
             alt=""
             decoding="async"
             draggable={false}
@@ -177,7 +178,7 @@ export default function TreeCanvasIndividual({
             return (
               <motion.img
                 key={`checklist-${k}`}
-                src={pos.src}
+                src={asset(pos.src)}
                 alt=""
                 decoding="async"
                 draggable={false}

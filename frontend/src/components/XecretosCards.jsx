@@ -5,6 +5,7 @@ import XafariContext from "./XafariContext";
 import XecretoRegister from "./XecretoRegister";
 import { GUARDIANES } from "@/data/guardianes";
 import { api } from "@/lib/api";
+import { asset } from "@/lib/assets";
 
 const GUARDIAN_NAMES = Object.fromEntries(Object.entries(GUARDIANES).map(([k, v]) => [k, v.guardian]));
 const GUARDIAN_IMG = Object.fromEntries(Object.entries(GUARDIANES).map(([k, v]) => [k, v.img]));
@@ -100,14 +101,14 @@ export default function XecretosCards({ onClose }) {
                             {/* Checkbox */}
                             <div className="relative w-[34px] h-[34px]">
                               <img
-                                src="/iconos/checkXperiencias.png"
+                                src={asset("/iconos/checkXperiencias.png")}
                                 alt=""
                                 className="w-full h-full object-contain"
                               />
                               {completado && (
                                 <div className="absolute" style={{ inset: "10%" }}>
                                   <motion.img
-                                    src="/iconos/correctXperiencias.png"
+                                    src={asset("/iconos/correctXperiencias.png")}
                                     alt={t("completed")}
                                     className="w-full h-full object-contain"
                                     initial={{ opacity: 0, scale: 0.4 }}
@@ -120,7 +121,7 @@ export default function XecretosCards({ onClose }) {
 
                             {/* Insignia del guardián — doble tamaño */}
                             <img
-                              src={GUARDIAN_IMG[xecreto.key]}
+                              src={asset(GUARDIAN_IMG[xecreto.key])}
                               alt=""
                               className="w-24 h-24 object-contain"
                               style={{ opacity: completado ? 1 : 0.35 }}

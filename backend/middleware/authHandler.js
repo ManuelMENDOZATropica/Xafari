@@ -88,6 +88,8 @@ function isPublic(req) {
   if (req.method === "POST" && (path === "/login" || path === "/users")) return true;
   if (req.method === "GET" || req.method === "HEAD") {
     if (path === "/health" || path === "/leaderboard") return true;
+    if (path === "/content/overrides" || path === "/assets/overrides") return true;
+    if (path.startsWith("/uploads/")) return true;
     if (PUBLIC_CATALOG.some((p) => path === p || path.startsWith(`${p}/`))) return true;
     if (req.app.get("docsEnabled") && (path === "/docs" || path.startsWith("/docs/"))) {
       return true;

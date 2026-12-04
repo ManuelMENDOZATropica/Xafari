@@ -2,6 +2,7 @@ import { useEffect, useState, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import SoundMenu from "@/components/SoundMenu";
+import { asset } from "@/lib/assets";
 
 const baseNames = [
   "caverna (1)",
@@ -137,7 +138,7 @@ const Intro = () => {
     >
       {/* ── Background image ───────────────────────────────────────── */}
       <img
-        src={`/intro/caverna-${safeIndex + 1}.webp`}
+        src={asset(`/intro/caverna-${safeIndex + 1}.webp`)}
         alt={`intro-${currentName}`}
         style={{
           position: "absolute",
@@ -198,7 +199,7 @@ const Intro = () => {
       >
         {/* Imagen de fondo del contenedor */}
         <img
-          src="/intro/contenedorTextoIntro.webp"
+          src={asset("/intro/contenedorTextoIntro.webp")}
           alt=""
           style={{
             position: "absolute",
@@ -258,7 +259,7 @@ const Intro = () => {
             .tutorial-hand { animation: handMove 3s infinite ease-in-out; }
           `}</style>
           <img
-            src="/iconos/icon_toqueBlanco.png"
+            src={asset("/iconos/icon_toqueBlanco.png")}
             alt="Tutorial"
             className="tutorial-hand"
             style={{ width: "80px", height: "auto" }}

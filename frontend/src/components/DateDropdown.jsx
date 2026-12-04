@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { asset } from "@/lib/assets";
 
 /**
  * Dropdown custom con imagen de fondo por fila.
@@ -56,7 +57,7 @@ export default function DateDropdown({
             inset: 0,
             borderStyle: "solid",
             borderWidth: "8px 34px 8px 8px",
-            borderImage: `url("${triggerImg}") 8 34 8 8 fill stretch`,
+            borderImage: `url("${asset(triggerImg)}") 8 34 8 8 fill stretch`,
             // Respaldo mientras carga la imagen: caja crema, nunca texto suelto
             borderColor: "transparent",
             backgroundColor: "#F6F1E7",
@@ -125,7 +126,7 @@ export default function DateDropdown({
                     inset: 0,
                     borderStyle: "solid",
                     borderWidth: 8,
-                    borderImage: `url("${vacioImg}") 8 fill stretch`,
+                    borderImage: `url("${asset(vacioImg)}") 8 fill stretch`,
                     borderColor: "transparent",
                     backgroundColor: "#F6F1E7",
                     borderRadius: 4,

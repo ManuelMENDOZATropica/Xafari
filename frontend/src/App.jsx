@@ -8,6 +8,7 @@ import useSoundController from "./hooks/useSoundController";
 import { api, ApiError, getStoredToken, storeToken, setUnauthorizedHandler } from "./lib/api";
 import * as progressQueue from "./lib/progressQueue";
 import { markSessionExpired, saveReturnTo } from "./lib/returnTo";
+import { useAssetsVersion } from "./lib/assets";
 import Welcome from "./pages/Welcome";
 
 // ── Code-splitting por ruta: la portada (Welcome) va en el bundle inicial ──
@@ -27,6 +28,7 @@ const PrivacyNotice = lazy(() => import("./pages/PrivacyNotice"));
 const TermsConditions = lazy(() => import("./pages/TermsConditions"));
 const Perfil = lazy(() => import("./pages/Perfil"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const AdminApp = lazy(() => import("./pages/admin/AdminApp"));
 
 const IS_DEV = import.meta.env.DEV;
 
@@ -98,6 +100,8 @@ function markCompleted(progress, activity) {
 }
 
 function App() {
+  // Re-render de toda la app cuando llegan/cambian los reemplazos de imágenes y sonidos (asset()).
+  const assetsVersion = useAssetsVersion();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -380,6 +384,7 @@ function App() {
 
   const contextValue = useMemo(
     () => ({
+      assetsVersion, // cambia al llegar reemplazos de assets: los consumidores re-renderizan
       user,
       setUser,
       token,
@@ -414,6 +419,7 @@ function App() {
       playErrorSound,
     }),
     [
+      assetsVersion,
       user,
       token,
       setToken,
@@ -485,6 +491,9 @@ function App() {
                 )}
               />
             )}
+
+            {/* ── Panel de administración (solo role admin; el gate vive dentro) ── */}
+            <Route path="/admin" element={<AdminApp />} />
 
             <Route path="*" element={<NotFound />} />
           </Routes>

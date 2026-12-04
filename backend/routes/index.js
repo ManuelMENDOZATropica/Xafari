@@ -35,6 +35,12 @@ router.use("/user-achievements", require("./userAchievementRoutes"));
 
 router.use("/family-trees", require("./familyTreeRoutes"));
 
+// Panel admin: textos/assets editables (GET públicos) y /admin/* (solo admin). CONTRATO-API §11.
+const cmsPublic = require("./cmsPublicRoutes");
+router.use("/content", cmsPublic.content);
+router.use("/assets", cmsPublic.assets);
+router.use("/admin", require("./adminRoutes"));
+
 if (env.ENABLE_DOCS) {
   router.use("/docs", require("./docsRoutes"));
 }

@@ -11,6 +11,7 @@ import {
   checklistPositions,
   centerOf,
 } from "@/data/arbol";
+import { asset } from "@/lib/assets";
 
 // ─── constantes del canvas ────────────────────────────────────────────────────
 const INITIAL_SCALE = 0.17;
@@ -222,7 +223,7 @@ export default function TreeCanvasFamilia({ insigniaReciente }) {
           className="relative"
         >
           <img
-            src="/arbol/arbol.webp"
+            src={asset("/arbol/arbol.webp")}
             alt=""
             decoding="async"
             draggable={false}
@@ -279,7 +280,7 @@ export default function TreeCanvasFamilia({ insigniaReciente }) {
               return (
                 <motion.img
                   key={`${esReciente ? "reciente-" : ""}${tipo}-${nombre}`}
-                  src={pos.src}
+                  src={asset(pos.src)}
                   alt=""
                   decoding="async"
                   draggable={false}
@@ -295,7 +296,7 @@ export default function TreeCanvasFamilia({ insigniaReciente }) {
             return (
               <motion.img
                 key={`${esReciente ? "reciente-" : ""}${tipo}-${nombre}`}
-                src={pos.src}
+                src={asset(pos.src)}
                 alt=""
                 decoding="async"
                 draggable={false}

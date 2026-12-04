@@ -11,7 +11,7 @@ const controller = makeController({
   service,
   toDTO: toXecretoDTO,
   key: "xecreto",
-  label: "Xecreto",
+  label: "Xecreto", isActivity: true,
   fields: [...["name", "description", "location", "isActive", "minAge", "maxAge", "houseId", "category", "points"], "clues"],
 });
 

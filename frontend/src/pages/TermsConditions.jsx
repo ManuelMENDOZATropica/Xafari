@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { asset } from "@/lib/assets";
 
 export default function TermsConditions() {
   const { t } = useTranslation();
@@ -27,7 +28,7 @@ export default function TermsConditions() {
     <div className="relative h-full overflow-y-auto overflow-x-hidden font-apercu text-gray-800">
       <div className="fixed inset-0">
         <img
-          src="/arbol/fondoArbol.webp"
+          src={asset("/arbol/fondoArbol.webp")}
           alt=""
           className="h-full w-full object-cover"
         />
@@ -42,7 +43,7 @@ export default function TermsConditions() {
             className="flex h-10 w-10 items-center justify-center rounded-full bg-white p-0 text-gray-800 shadow-md transition hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             aria-label={t("back")}
           >
-            <img src="/iconos/icon_regresar.svg" alt={t("back")} className="w-6 h-6" />
+            <img src={asset("/iconos/icon_regresar.svg")} alt={t("back")} className="w-6 h-6" />
           </button>
           <p className="hidden text-xs font-semibold uppercase tracking-[0.2em] text-sky-500 md:block">
             {t("terms.updated")}

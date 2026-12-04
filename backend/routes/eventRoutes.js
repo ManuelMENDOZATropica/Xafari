@@ -9,7 +9,7 @@ const controller = makeController({
   service,
   toDTO: toEventDTO,
   key: "event",
-  label: "Event",
+  label: "Event", isActivity: true,
   fields: [...["name", "description", "location", "isActive", "minAge", "maxAge", "houseId", "category", "points"], "startDate", "endDate"],
 });
 

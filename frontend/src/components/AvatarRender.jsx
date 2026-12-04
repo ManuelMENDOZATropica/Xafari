@@ -1,6 +1,7 @@
 import { useContext } from "react";
 import XafariContext from "./XafariContext";
 import { getFaceStyle } from "@/data/avatar";
+import { asset } from "@/lib/assets";
 
 export default function AvatarRender({ avatarData: avatarFromProps, className = "" }) {
   const { user } = useContext(XafariContext);
@@ -17,7 +18,7 @@ export default function AvatarRender({ avatarData: avatarFromProps, className = 
   return (
     <div className={`relative w-[33px] h-[60px] ${className}`}>
       <img
-        src={bodyOptions[bodyIdx]}
+        src={asset(bodyOptions[bodyIdx])}
         alt="body"
         className={`absolute w-full h-full object-contain ${isChild ? "scale-[0.85] translate-y-[5%]" : "scale-100"
           }`}
@@ -27,7 +28,7 @@ export default function AvatarRender({ avatarData: avatarFromProps, className = 
         style={getFaceStyle(avatarData.faceOptions || 0, isChild)}
       >
         <img
-          src={faceOptions[avatarData.faceOptions || 0]}
+          src={asset(faceOptions[avatarData.faceOptions || 0])}
           alt="face"
           className="w-full h-full object-contain"
         />

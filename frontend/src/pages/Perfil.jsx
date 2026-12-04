@@ -5,6 +5,7 @@ import XafariContext from "../components/XafariContext";
 import { FACE_OFFSETS } from "@/data/avatar";
 import SoundMenu from "../components/SoundMenu";
 import { api, ApiError } from "@/lib/api";
+import { asset } from "@/lib/assets";
 
 // Las 10 casas (mismas de la base de datos)
 const CASAS = [
@@ -110,7 +111,7 @@ export default function Perfil() {
         aria-hidden="true"
         className="pointer-events-none fixed inset-0"
         style={{
-          backgroundImage: "url('/img/patron.svg')",
+          backgroundImage: `url("${asset("/img/patron.svg")}")`,
           backgroundSize: "900px",
           backgroundRepeat: "repeat",
           opacity: 0.12,
@@ -125,7 +126,7 @@ export default function Perfil() {
           className="rounded-full border border-[#cdbfa3] bg-white/80 p-2 shadow backdrop-blur-sm transition-all hover:bg-white active:scale-95"
           aria-label={t("back")}
         >
-          <img src="/iconos/icon_regresar.svg" alt="" className="h-6 w-6" />
+          <img src={asset("/iconos/icon_regresar.svg")} alt="" className="h-6 w-6" />
         </button>
       </div>
 
@@ -145,7 +146,7 @@ export default function Perfil() {
         >
           {/* Marco elipse debajo */}
           <img
-            src="/iconos/elipseAvatar.png"
+            src={asset("/iconos/elipseAvatar.png")}
             alt=""
             className="absolute inset-0 w-full h-full object-contain"
           />
@@ -153,7 +154,7 @@ export default function Perfil() {
           {baseUser?.avatar && (
             <>
               <img
-                src={`/avatares/cara-${(baseUser.avatar.faceOptions ?? 0) + 1}.webp?v=2`}
+                src={asset(`/avatares/cara-${(baseUser.avatar.faceOptions ?? 0) + 1}.webp?v=2`)}
                 alt=""
                 draggable={false}
                 className="absolute inset-0 w-full h-full object-contain"

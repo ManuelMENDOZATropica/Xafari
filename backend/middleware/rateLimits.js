@@ -40,4 +40,21 @@ const registerLimiter = rateLimit({
   message: { error: "Demasiados intentos de registro. Intenta en 1 hora." },
 });
 
-module.exports = { generalLimiter, loginLimiter, registerLimiter };
+// Panel admin: por usuario (va después de requireAdmin, así req.user existe).
+const byUser = (req) => (req.user ? `u:${req.user.id}` : ipKeyGenerator(req.ip));
+const adminLimiter = rateLimit({
+  ...base,
+  windowMs: 15 * 60 * 1000,
+  limit: env.ADMIN_RATE_LIMIT_MAX,
+  keyGenerator: byUser,
+  message: { error: "Demasiadas peticiones al panel. Espera unos minutos." },
+});
+const uploadLimiter = rateLimit({
+  ...base,
+  windowMs: 60 * 60 * 1000,
+  limit: env.ADMIN_UPLOAD_LIMIT_MAX,
+  keyGenerator: byUser,
+  message: { error: "Demasiadas subidas. Intenta en una hora." },
+});
+
+module.exports = { generalLimiter, loginLimiter, registerLimiter, adminLimiter, uploadLimiter };

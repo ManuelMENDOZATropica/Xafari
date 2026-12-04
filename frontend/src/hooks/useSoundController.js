@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
+import { asset, subscribeAssets } from "@/lib/assets";
 
 const BACKGROUND_SRC = "/sounds/forest.mp3";
 const INTERACTIVE_SELECTOR =
@@ -191,7 +192,11 @@ export default function useSoundController(soundSetting, musicEnabled = true) {
       return undefined;
     }
 
-    const background = new Audio(BACKGROUND_SRC);
+    // Las rutas se resuelven con asset() (reemplazos de /admin). crossOrigin: si el reemplazo vive
+    // en Vercel Blob (otro dominio), sin esto createMediaElementSource deja la música en silencio.
+    const background = new Audio();
+    background.crossOrigin = "anonymous";
+    background.src = asset(BACKGROUND_SRC);
     background.loop = true;
     background.preload = "none"; // se descarga al primer play, no en la carga inicial
     background.muted = false;
@@ -219,8 +224,12 @@ export default function useSoundController(soundSetting, musicEnabled = true) {
         console.warn("[sound] Music GainNode unavailable; using element volume.", error);
       }
 
+      loadEffectBuffers(context);
+    }
+
+    function loadEffectBuffers(context) {
       Object.keys(SOUND_EFFECTS).forEach((key) => {
-        const { src } = SOUND_EFFECTS[key];
+        const src = asset(SOUND_EFFECTS[key].src);
         fetch(src)
           .then((response) => {
             if (!response.ok) {
@@ -241,8 +250,7 @@ export default function useSoundController(soundSetting, musicEnabled = true) {
     // Respaldo con <audio> solo si no hay Web Audio.
     if (!AudioContextClass) {
       Object.keys(SOUND_EFFECTS).forEach((key) => {
-        const { src } = SOUND_EFFECTS[key];
-        const audio = new Audio(src);
+        const audio = new Audio(asset(SOUND_EFFECTS[key].src));
         audio.preload = "auto";
         audio.muted = true;
         audio.volume = 0;
@@ -326,7 +334,29 @@ export default function useSoundController(soundSetting, musicEnabled = true) {
     attemptBackgroundPlaybackRef.current = attemptPlay;
     attemptPlay();
 
+    // Si llegan (o cambian) reemplazos de sonidos, se usan sin recargar la página.
+    let lastBackground = asset(BACKGROUND_SRC);
+    let lastEffects = Object.values(SOUND_EFFECTS).map((e) => asset(e.src)).join("|");
+    const unsubscribeAssets = subscribeAssets(() => {
+      const nextBackground = asset(BACKGROUND_SRC);
+      if (nextBackground !== lastBackground) {
+        lastBackground = nextBackground;
+        const wasPlaying = !background.paused;
+        background.src = nextBackground;
+        if (wasPlaying) attemptPlay();
+      }
+      const nextEffects = Object.values(SOUND_EFFECTS).map((e) => asset(e.src)).join("|");
+      if (nextEffects !== lastEffects) {
+        lastEffects = nextEffects;
+        if (audioContextRef.current) loadEffectBuffers(audioContextRef.current);
+        Object.entries(fallbackEffectsRef.current).forEach(([key, audio]) => {
+          if (audio) audio.src = asset(SOUND_EFFECTS[key].src);
+        });
+      }
+    });
+
     return () => {
+      unsubscribeAssets();
       attemptBackgroundPlaybackRef.current = null;
       removeGestureListeners();
       document.removeEventListener("visibilitychange", handleVisibility);

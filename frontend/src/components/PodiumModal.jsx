@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import XafariContext from "./XafariContext";
 import { api } from "@/lib/api";
+import { asset } from "@/lib/assets";
 
 // Casas del juego
 const CASAS = ["todos", "viento", "tierra", "espiral", "agua", "fuego", "cielo", "eclipse", "luna", "sol", "vida"];
@@ -31,7 +32,7 @@ function CasaGlyph({ casaKey, className = "h-5 w-5", light = false }) {
     : `/iconos/icon_casa${key}.svg`;
   return (
     <img
-      src={src}
+      src={asset(src)}
       alt=""
       className={className}
       // Los SVG son café oscuro (#482722): sobre el chip café inactivo no se veían.

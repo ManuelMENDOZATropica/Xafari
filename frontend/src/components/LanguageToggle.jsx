@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
 import CloseIcon from "./CloseIcon";
+import { asset } from "@/lib/assets";
 
 const LANGUAGES = [
   { code: "es", label: "ESPAÑOL" },
@@ -23,7 +24,7 @@ export default function LanguageToggle({ className = "" }) {
         className={`flex items-center justify-center w-[52px] h-[52px] bg-transparent border-none p-0 active:scale-90 transition-transform ${className}`}
       >
         <img
-          src="/iconos/menuIdioma.png"
+          src={asset("/iconos/menuIdioma.png")}
           alt={t("language")}
           className="w-[52px] h-[52px] object-contain"
           aria-hidden

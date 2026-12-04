@@ -6,7 +6,8 @@ info:
     API de Xafari. Ver docs/CONTRATO-API.md.
     Todas las rutas requieren `Authorization: Bearer <jwt>` salvo:
     POST /login, POST /users, GET /health, GET del catálogo
-    (/houses, /activities, /xecretos, /xelfies, /xperiencias, /events, /achievements) y GET /leaderboard.
+    (/houses, /activities, /xecretos, /xelfies, /xperiencias, /events, /achievements), GET /leaderboard,
+    GET /content/overrides y GET /assets/overrides. Las rutas /admin/* exigen role admin (CONTRATO-API §11).
     Errores: `{error, details?}`. 400 validación (incluye ids no-UUID), 401, 403, 404, 409, 429, 500.
 servers:
   - url: http://localhost:3000
@@ -19,6 +20,34 @@ components:
   parameters:
     Id: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
   responses:
+    AuditEntry:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        action: { type: string, enum: [create, update, restore, delete, revert, role, role-cli] }
+        entity: { type: string, enum: [content, asset, activity, role, house, achievement] }
+        entityKey: { type: string, description: "<lang>|<key> (texto), ruta (asset), activityId, userId (rol)" }
+        before: { nullable: true }
+        after: { nullable: true }
+        revertOf: { type: string, format: uuid, nullable: true }
+        createdAt: { type: string, format: date-time }
+        actor: { type: object, nullable: true, properties: { id: { type: string }, email: { type: string }, name: { type: string } } }
+        revertible: { type: boolean }
+    AssetOverride:
+      type: object
+      properties:
+        path: { type: string, example: /guardianes/mono.webp }
+        url: { type: string }
+        contentType: { type: string }
+        bytes: { type: integer }
+        width: { type: integer, nullable: true }
+        height: { type: integer, nullable: true }
+        updatedBy: { type: string, nullable: true }
+        updatedAt: { type: string, format: date-time }
+    AdminActivity:
+      type: object
+      additionalProperties: true
+      description: Actividad + subtipo con respuestas (correctAnswer, clues[].correctAnswer). Ver CONTRATO-API §11.
     Error:
       description: Error
       content:
@@ -582,3 +611,164 @@ paths:
     get: { security: [], summary: Logro, responses: { "200": { description: OK } } }
     put: { summary: Editar (admin), responses: { "200": { description: OK } } }
     delete: { summary: Borrar (admin), responses: { "200": { description: OK } } }
+
+  /content/overrides:
+    get:
+      tags: [CMS]
+      security: []
+      summary: Textos editados desde el panel (público, cacheable unos segundos)
+      parameters:
+        - { name: lang, in: query, required: true, schema: { type: string, enum: [es, en, pt] } }
+      responses:
+        "200": { description: "{\"archivo:ruta.de.clave\": texto}", content: { application/json: { schema: { type: object, additionalProperties: { type: string } } } } }
+        "400": { $ref: "#/components/responses/Error" }
+  /assets/overrides:
+    get:
+      tags: [CMS]
+      security: []
+      summary: Assets reemplazados desde el panel (público, cacheable unos segundos)
+      responses:
+        "200": { description: "{ruta original: url}", content: { application/json: { schema: { type: object, additionalProperties: { type: string } } } } }
+  /admin/me:
+    get:
+      tags: [Admin]
+      summary: Sesión de admin y configuración del panel
+      responses:
+        "200": { description: "{id, role, storage, limits, langs, namespaces}" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /admin/content:
+    get:
+      tags: [Admin]
+      summary: Textos modificados
+      parameters: [{ name: lang, in: query, schema: { type: string, enum: [es, en, pt] } }]
+      responses: { "200": { description: "[{lang, key, value, updatedBy, updatedAt}]" } }
+    put:
+      tags: [Admin]
+      summary: Crear o editar un texto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lang, key, value]
+              properties:
+                lang: { type: string, enum: [es, en, pt] }
+                key: { type: string, example: "home:welcome" }
+                value: { type: string, minLength: 1, maxLength: 10000 }
+      responses:
+        "200": { description: OK }
+        "400": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [Admin]
+      summary: Restaurar un texto al original
+      parameters:
+        - { name: lang, in: query, required: true, schema: { type: string } }
+        - { name: key, in: query, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK }
+        "404": { $ref: "#/components/responses/Error" }
+  /admin/assets:
+    get:
+      tags: [Admin]
+      summary: Assets reemplazados
+      responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/AssetOverride" } } } } } }
+    post:
+      tags: [Admin]
+      summary: Reemplazar un asset (imagen → WebP; SVG se valida y rasteriza; audio mp3/m4a)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [path, file]
+              properties:
+                path: { type: string, example: /guardianes/mono.webp }
+                file: { type: string, format: binary }
+      responses:
+        "201": { description: "{asset}", content: { application/json: { schema: { type: object, properties: { asset: { $ref: "#/components/schemas/AssetOverride" } } } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "503": { description: Sin almacenamiento configurado en producción }
+    delete:
+      tags: [Admin]
+      summary: Restaurar un asset al original
+      parameters: [{ name: path, in: query, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: OK }
+        "404": { $ref: "#/components/responses/Error" }
+  /admin/activities:
+    get:
+      tags: [Admin]
+      summary: Catálogo completo con respuestas y pistas
+      responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/AdminActivity" } } } } } }
+    post:
+      tags: [Admin]
+      summary: Crear actividad (type Xperiencia|Xecreto|Xelfie|Event)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AdminActivity" } } } }
+      responses:
+        "201": { description: "{activity}" }
+        "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /admin/activities/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      tags: [Admin]
+      responses: { "200": { description: "{activity}" }, "404": { $ref: "#/components/responses/Error" } }
+    put:
+      tags: [Admin]
+      summary: Editar actividad (todos sus campos; clues reemplaza las pistas)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AdminActivity" } } } }
+      responses:
+        "200": { description: "{activity}" }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /admin/users:
+    get:
+      tags: [Admin]
+      summary: Buscar usuarios por correo (q ≥ 2 letras) o listar admins (role=admin)
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: role, in: query, schema: { type: string, enum: [user, admin] } }
+      responses: { "200": { description: "[{id, name, lastname, email, role, createdAt}]" } }
+  /admin/users/{id}/role:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    put:
+      tags: [Admin]
+      summary: Dar o quitar admin (nunca deja 0 admins)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [role], properties: { role: { type: string, enum: [user, admin] } } } } } }
+      responses:
+        "200": { description: "{user}" }
+        "409": { $ref: "#/components/responses/Error" }
+  /admin/history:
+    get:
+      tags: [Admin]
+      summary: Historial de cambios (más reciente primero)
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { name: entity, in: query, schema: { type: string, enum: [content, asset, activity, role, house, achievement] } }
+        - { name: q, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/AuditEntry" } }
+                  total: { type: integer }
+                  page: { type: integer }
+                  pageSize: { type: integer }
+  /admin/history/{id}/revert:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      tags: [Admin]
+      summary: Revertir la entidad al estado anterior a esa entrada
+      responses:
+        "200": { description: "{ok:true}" }
+        "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }

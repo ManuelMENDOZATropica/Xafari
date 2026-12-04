@@ -2,6 +2,7 @@ import { useContext } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import XafariContext from "@/components/XafariContext";
+import { asset } from "@/lib/assets";
 
 export default function NotFound() {
   const { t } = useTranslation();
@@ -11,7 +12,7 @@ export default function NotFound() {
       className="flex min-h-[100dvh] w-full flex-col items-center justify-center gap-6 px-8 text-center font-apercu"
       style={{ backgroundColor: "#233C15", color: "#F7F3EA" }}
     >
-      <img src="/iconos/Pictograma_Xafari_Positivo.png" alt="" className="h-32 w-auto" />
+      <img src={asset("/iconos/Pictograma_Xafari_Positivo.png")} alt="" className="h-32 w-auto" />
       <h1 className="text-2xl font-bold">{t("notFound.title")}</h1>
       <p className="text-base">{t("notFound.body")}</p>
       <Link

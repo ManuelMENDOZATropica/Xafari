@@ -1,6 +1,7 @@
 // Textos de los Guardianes a partir de los DATOS del servidor (GET /user/guardianes
 // y el 409 guardian_dormido). Nunca se muestran tablas ni totales de puntos.
 import { GUARDIANES } from "@/data/guardianes";
+import { asset } from "@/lib/assets";
 
 /** "Casa Fuego" / "House Fuego" según idioma; respaldo: nombre que mande el servidor. */
 export function nombreCasa(t, { elemento, casa } = {}) {
@@ -8,10 +9,16 @@ export function nombreCasa(t, { elemento, casa } = {}) {
   return casa || t("guardianDormido.suCasa");
 }
 
-/** Imagen completa del Guardián (public/guardianes/*.webp). */
-export function imagenGuardian(key) {
+/** Ruta de la imagen completa del Guardián (public/guardianes/*.webp), sin resolver. */
+export function rutaImagenGuardian(key) {
   const g = GUARDIANES[key];
   return g ? g.img.replace("/arbol/guardianes/", "/guardianes/") : null;
+}
+
+/** URL a pintar de la imagen completa del Guardián (con el reemplazo de /admin si existe). */
+export function imagenGuardian(key) {
+  const path = rutaImagenGuardian(key);
+  return path ? asset(path) : null;
 }
 
 /** Línea corta del Trophy Board para un Guardián. */

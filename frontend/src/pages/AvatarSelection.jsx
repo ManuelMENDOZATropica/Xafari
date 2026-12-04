@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import XafariContext from "../components/XafariContext";
 import { getFaceStyle } from "@/data/avatar";
 import { api } from "@/lib/api";
+import { asset } from "@/lib/assets";
 
 const bodyOptions = ["/avatares/cuerpoNino.webp", "/avatares/cuerpoAdulto.webp"];
 const faceOptions = Array.from({ length: 23 }, (_, i) => `/avatares/cara-${i + 1}.webp?v=2`);
@@ -85,7 +86,7 @@ function OptionStrip({ tab, playWardrobeSound, t }) {
                 >
                   {opt ? (
                     <img
-                      src={tab.icons ? tab.icons[i] : opt}
+                      src={asset(tab.icons ? tab.icons[i] : opt)}
                       alt={t("faceOption", { n: i + 1 })}
                       style={{ width: "130px", height: "130px", objectFit: "contain", flexShrink: 0 }}
                       className={`transform ${tab.icons ? "" : (zoom.scale || "")} ${tab.icons ? "" : (zoom.translateY || "")}`}
@@ -161,7 +162,7 @@ export default function AvatarSelection() {
   return (
     <div className="relative h-[100dvh] w-screen overflow-hidden font-apercu">
       <img
-        src="/img/fondoPrincipal.webp"
+        src={asset("/img/fondoPrincipal.webp")}
         alt=""
         className="absolute inset-0 w-full h-full object-cover object-bottom z-0"
       />
@@ -172,7 +173,7 @@ export default function AvatarSelection() {
           className="bg-white/80 backdrop-blur-sm p-2 rounded-full shadow border border-gray-300 hover:bg-white transition-all active:scale-95"
           aria-label={t("back")}
         >
-          <img src="/iconos/icon_regresar.svg" alt="" className="w-6 h-6" />
+          <img src={asset("/iconos/icon_regresar.svg")} alt="" className="w-6 h-6" />
         </button>
       </div>
 
@@ -195,7 +196,7 @@ export default function AvatarSelection() {
         <div className="flex w-full flex-1 min-h-[180px] items-center justify-center mb-4">
         <div className="relative h-full max-h-[480px] aspect-[5/8] flex items-center justify-center">
           <img
-            src={bodyImg}
+            src={asset(bodyImg)}
             alt=""
             className={`absolute w-full h-full object-contain transition-all duration-300 ${bodyForzado === 0 ? "scale-[0.85] translate-y-[4%]" : "scale-100"
               }`}
@@ -205,7 +206,7 @@ export default function AvatarSelection() {
             style={getFaceStyle(faceIndex, bodyForzado === 0)}
           >
             <img
-              src={faceImg}
+              src={asset(faceImg)}
               alt=""
               className="w-full h-full object-contain"
             />

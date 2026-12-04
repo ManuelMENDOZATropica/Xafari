@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import XafariContext from "./XafariContext";
 import { FACE_OFFSETS } from "@/data/avatar";
+import { asset } from "@/lib/assets";
 
 // ─── Idiomas ──────────────────────────────────────────────────────────────────
 const LANGS = [
@@ -153,7 +154,7 @@ export default function ModalAjustes({ onClose }) {
             >
               {/* Marco elipse debajo */}
               <img
-                src="/iconos/elipseAvatar.png"
+                src={asset("/iconos/elipseAvatar.png")}
                 alt=""
                 className="absolute inset-0 w-full h-full object-contain"
               />
@@ -161,7 +162,7 @@ export default function ModalAjustes({ onClose }) {
               {user?.avatar && (
                 <>
                   <img
-                    src={`/avatares/cara-${(user.avatar.faceOptions ?? 0) + 1}.webp?v=2`}
+                    src={asset(`/avatares/cara-${(user.avatar.faceOptions ?? 0) + 1}.webp?v=2`)}
                     alt=""
                     className="absolute inset-0 w-full h-full object-contain"
                     style={{
@@ -187,7 +188,7 @@ export default function ModalAjustes({ onClose }) {
             {t("settingsVolumeLabel")}
           </p>
           <div className="mb-3 flex items-center gap-3">
-            <img src="/iconos/iconoSonidoSettings.png" alt="" className="h-11 w-11 shrink-0 object-contain" />
+            <img src={asset("/iconos/iconoSonidoSettings.png")} alt="" className="h-11 w-11 shrink-0 object-contain" />
             <input
               type="range"
               min="0"
@@ -264,7 +265,7 @@ export default function ModalAjustes({ onClose }) {
           height: 36px;
           width: 36px;
           border-radius: 0;
-          background: url('/iconos/iconoSlider.png') center / contain no-repeat;
+          background: url("${asset("/iconos/iconoSlider.png")}") center / contain no-repeat;
           box-shadow: none;
           cursor: pointer;
         }
@@ -273,7 +274,7 @@ export default function ModalAjustes({ onClose }) {
           width: 36px;
           border: none;
           border-radius: 0;
-          background: url('/iconos/iconoSlider.png') center / contain no-repeat;
+          background: url("${asset("/iconos/iconoSlider.png")}") center / contain no-repeat;
           box-shadow: none;
           cursor: pointer;
         }

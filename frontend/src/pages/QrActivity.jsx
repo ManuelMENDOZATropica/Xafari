@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import XafariContext from "@/components/XafariContext";
 import { GUARDIANES, isUuid } from "@/data/guardianes";
 import { imagenGuardian, textoDormido } from "@/lib/guardianTexto";
+import { asset } from "@/lib/assets";
 
 const WAIT_LIMIT_MS = 15000; // si el backend no contesta, se muestra error en vez de girar para siempre
 const REDIRECT_MS = 5000;
@@ -168,7 +169,7 @@ export default function QrActivity({ legacy = false }) {
     >
       <div
         aria-hidden="true"
-        style={{ position: "absolute", inset: 0, background: "url('/img/fondoPrincipal.webp') center/cover no-repeat", opacity: 0.12 }}
+        style={{ position: "absolute", inset: 0, background: `url("${asset("/img/fondoPrincipal.webp")}") center/cover no-repeat`, opacity: 0.12 }}
       />
 
       <AnimatePresence mode="wait">
@@ -213,7 +214,7 @@ export default function QrActivity({ legacy = false }) {
             )}
             {showGuardian && (
               <motion.img
-                src={guardian.img}
+                src={asset(guardian.img)}
                 alt={guardian.guardian}
                 initial={{ scale: 0, opacity: 0, rotate: -10 }}
                 animate={{ scale: [0, 1.2, 1], rotate: [0, 5, -3, 0], opacity: 1 }}

@@ -6,6 +6,7 @@ import LanguageToggle from "@/components/LanguageToggle";
 import SoundMenu from "@/components/SoundMenu";
 import CloseIcon from "@/components/CloseIcon";
 import { lazy, Suspense } from "react";
+import { asset, assetOverridesReady } from "@/lib/assets";
 const PrivacyNotice = lazy(() => import("@/pages/PrivacyNotice"));
 
 const IS_DEV = import.meta.env.DEV;
@@ -22,6 +23,7 @@ const FIRST_SCREEN_ASSETS = [
 ];
 const SPLASH_MAX_MS = 4000; // nunca bloquear más de 4 s aunque la red sea lenta
 const SPLASH_MIN_MS = 1200; // lo justo para que el logo se vea
+const OVERRIDES_MAX_WAIT_MS = 1500; // espera máxima del mapa de reemplazos (/admin) antes de precargar
 
 // Assets de las siguientes pantallas: se piden cuando el navegador está libre.
 const NEXT_ASSETS = ["/img/fondoPrincipal.webp", "/intro/caverna-1.webp", "/iconos/Textfield.png"];
@@ -31,7 +33,7 @@ function preloadImage(src) {
     const img = new Image();
     img.onload = resolve;
     img.onerror = resolve; // continuar a pesar de errores
-    img.src = src;
+    img.src = asset(src);
   });
 }
 
@@ -63,16 +65,26 @@ export default function Welcome({ showSplashInitial = false }) {
     let loaded = 0;
     const total = FIRST_SCREEN_ASSETS.length;
 
-    const assets = FIRST_SCREEN_ASSETS.map((src) =>
-      preloadImage(src).then(() => {
-        loaded += 1;
-        if (mounted) setProgress(Math.round((loaded / total) * 100));
-      })
+    // Primero el mapa de reemplazos (con tope): así se precargan las imágenes que de verdad se
+    // van a pintar. Si la API tarda o falla, se precargan las originales.
+    const overridesWait = Promise.race([
+      assetOverridesReady(),
+      new Promise((resolve) => setTimeout(resolve, OVERRIDES_MAX_WAIT_MS)),
+    ]);
+    const assets = overridesWait.then(() =>
+      Promise.all(
+        FIRST_SCREEN_ASSETS.map((src) =>
+          preloadImage(src).then(() => {
+            loaded += 1;
+            if (mounted) setProgress(Math.round((loaded / total) * 100));
+          })
+        )
+      )
     );
     const fonts = document.fonts?.ready ?? Promise.resolve();
     const timeout = new Promise((resolve) => setTimeout(resolve, SPLASH_MAX_MS));
 
-    Promise.race([Promise.all([fonts, ...assets]), timeout]).then(() => {
+    Promise.race([Promise.all([fonts, assets]), timeout]).then(() => {
       const remaining = Math.max(0, SPLASH_MIN_MS - (Date.now() - startTime));
       finishTimer = setTimeout(() => {
         if (mounted) setIsSplashing(false);
@@ -99,7 +111,7 @@ export default function Welcome({ showSplashInitial = false }) {
       {/* ── Fondo ────────────────────────────────────────────────────────── */}
       <div className="absolute inset-0 z-0">
         <img
-          src="/img/fondoHome.webp"
+          src={asset("/img/fondoHome.webp")}
           alt=""
           className="h-full w-full object-cover object-center"
           draggable={false}
@@ -116,7 +128,7 @@ export default function Welcome({ showSplashInitial = false }) {
         {/* Ícono Home — Xcaret (izquierda) */}
         <div className="w-[52px] h-[52px]">
           <img
-            src="/iconos/home.png"
+            src={asset("/iconos/home.png")}
             alt=""
             className="w-full h-full object-contain"
             draggable={false}
@@ -137,7 +149,7 @@ export default function Welcome({ showSplashInitial = false }) {
           {!isSplashing && (
             <motion.img
               layoutId="xafari-logo-shared"
-              src="/iconos/Logotipo_Xafari_Positivo.png"
+              src={asset("/iconos/Logotipo_Xafari_Positivo.png")}
               alt={t("xafariLogoAlt")}
               style={{
                 width: "100%",
@@ -448,7 +460,7 @@ export default function Welcome({ showSplashInitial = false }) {
                 animate={{ opacity: logoVisible ? 1 : 0, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.6 }}
-                src="/iconos/Pictograma_Xafari_Positivo.png"
+                src={asset("/iconos/Pictograma_Xafari_Positivo.png")}
                 alt=""
                 className="h-52 w-auto drop-shadow-lg"
                 draggable={false}
@@ -457,7 +469,7 @@ export default function Welcome({ showSplashInitial = false }) {
               {/* Logotipo compartido */}
               <motion.img
                 layoutId="xafari-logo-shared"
-                src="/iconos/Logotipo_Xafari_Positivo.png"
+                src={asset("/iconos/Logotipo_Xafari_Positivo.png")}
                 alt={t("xafariLogoAlt")}
                 className="h-16 w-auto drop-shadow-md"
                 draggable={false}

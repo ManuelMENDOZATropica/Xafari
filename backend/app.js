@@ -37,6 +37,26 @@ app.use((req, res, next) => {
 app.use(generalLimiter);
 app.use(express.json({ limit: "1mb" }));
 
+// Archivos subidos desde el panel cuando no hay Vercel Blob (dev/tests). Ver services/storage.js.
+const cms = require("./config/cms");
+if (!cms.BLOB_TOKEN) {
+  app.use(
+    "/uploads",
+    express.static(cms.UPLOADS_DIR, {
+      fallthrough: false,
+      index: false,
+      dotfiles: "deny",
+      maxAge: "365d",
+      immutable: true,
+      setHeaders: (res) => {
+        res.set("X-Content-Type-Options", "nosniff");
+        res.set("Cross-Origin-Resource-Policy", "cross-origin");
+        res.set("Content-Security-Policy", "default-src 'none'; sandbox");
+      },
+    })
+  );
+}
+
 // Auth global: todo requiere token salvo la lista de públicas (ver authHandler).
 app.use(globalAuth);
 

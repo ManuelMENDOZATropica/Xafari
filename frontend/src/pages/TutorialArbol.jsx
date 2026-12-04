@@ -9,6 +9,7 @@ import XecretosCards from "@/components/XecretosCards";
 import SoundMenu from "@/components/SoundMenu";
 import { takeReturnTo } from "@/lib/returnTo";
 import XafariContext from "@/components/XafariContext";
+import { asset } from "@/lib/assets";
 
 export default function TutorialArbol() {
   const { t } = useTranslation();
@@ -65,7 +66,7 @@ export default function TutorialArbol() {
             style={{ position: "absolute", inset: 0, zIndex: 55, pointerEvents: "none" }}
           >
             <img
-              src="/arbol/arbol.webp"
+              src={asset("/arbol/arbol.webp")}
               alt=""
               style={{
                 position: "absolute",
@@ -122,7 +123,7 @@ export default function TutorialArbol() {
                       }}
                     >
                       <div className="flex flex-1 items-center justify-center w-full">
-                        <img src={icon} alt={label} className="w-full object-contain" style={{ maxHeight: "85%" }} />
+                        <img src={asset(icon)} alt={label} className="w-full object-contain" style={{ maxHeight: "85%" }} />
                       </div>
                       <span
                         style={{ fontFamily: "'Volume TC Sans', sans-serif", fontSize: "14px", lineHeight: "1", paddingBottom: "4px" }}
@@ -180,7 +181,7 @@ export default function TutorialArbol() {
                         className="flex flex-1 flex-col items-center justify-center gap-1 px-4 py-2 text-white"
                         style={{ backgroundColor: selected ? "rgba(0,0,0,0.30)" : "transparent" }}
                       >
-                        <img src={icon} alt={label} className="object-contain" style={{ width: "34px", height: "34px" }} />
+                        <img src={asset(icon)} alt={label} className="object-contain" style={{ width: "34px", height: "34px" }} />
                         <span style={{ fontFamily: "'Volume TC Sans', sans-serif" }} className="text-sm tracking-wide">
                           {label}
                         </span>
@@ -210,7 +211,7 @@ export default function TutorialArbol() {
                       }}
                     >
                       <div className="flex flex-1 items-center justify-center w-full">
-                        <img src={icon} alt={label} className="w-full object-contain" style={{ maxHeight: "85%" }} />
+                        <img src={asset(icon)} alt={label} className="w-full object-contain" style={{ maxHeight: "85%" }} />
                       </div>
                       <span
                         style={{ fontFamily: "'Volume TC Sans', sans-serif", fontSize: "14px", lineHeight: "1", paddingBottom: "4px" }}
@@ -313,7 +314,7 @@ export default function TutorialArbol() {
                         className="flex flex-1 flex-col items-center justify-center gap-1 px-4 py-2 text-white"
                         style={{ backgroundColor: selected ? "rgba(0,0,0,0.30)" : "transparent" }}
                       >
-                        <img src={icon} alt={label} className="object-contain" style={{ width: "34px", height: "34px" }} />
+                        <img src={asset(icon)} alt={label} className="object-contain" style={{ width: "34px", height: "34px" }} />
                         <span style={{ fontFamily: "'Volume TC Sans', sans-serif" }} className="text-sm tracking-wide">
                           {label}
                         </span>
@@ -343,7 +344,7 @@ export default function TutorialArbol() {
                       }}
                     >
                       <div className="flex flex-1 items-center justify-center w-full">
-                        <img src={icon} alt={label} className="w-full object-contain" style={{ maxHeight: "85%" }} />
+                        <img src={asset(icon)} alt={label} className="w-full object-contain" style={{ maxHeight: "85%" }} />
                       </div>
                       <span
                         style={{ fontFamily: "'Volume TC Sans', sans-serif", fontSize: "14px", lineHeight: "1", paddingBottom: "4px" }}
@@ -446,7 +447,7 @@ export default function TutorialArbol() {
                         className="flex flex-1 flex-col items-center justify-center gap-1 px-4 py-2 text-white"
                         style={{ backgroundColor: selected ? "rgba(0,0,0,0.30)" : "transparent" }}
                       >
-                        <img src={icon} alt={label} className="object-contain" style={{ width: "34px", height: "34px" }} />
+                        <img src={asset(icon)} alt={label} className="object-contain" style={{ width: "34px", height: "34px" }} />
                         <span style={{ fontFamily: "'Volume TC Sans', sans-serif" }} className="text-sm tracking-wide">
                           {label}
                         </span>
@@ -476,7 +477,7 @@ export default function TutorialArbol() {
                       }}
                     >
                       <div className="flex flex-1 items-center justify-center w-full">
-                        <img src={icon} alt={label} className="w-full object-contain" style={{ maxHeight: "85%" }} />
+                        <img src={asset(icon)} alt={label} className="w-full object-contain" style={{ maxHeight: "85%" }} />
                       </div>
                       <span
                         style={{ fontFamily: "'Volume TC Sans', sans-serif", fontSize: "14px", lineHeight: "1", paddingBottom: "4px" }}
@@ -574,7 +575,7 @@ export default function TutorialArbol() {
                 marginLeft: step === 3 ? "10%" : undefined,
               }}>
                 <img
-                  src={`/img/tuto${step + 1}.webp`}
+                  src={asset(`/img/tuto${step + 1}.webp`)}
                   alt="Guacamaya"
                   style={{
                     width: "100%",

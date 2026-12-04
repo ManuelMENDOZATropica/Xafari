@@ -16,6 +16,7 @@ import SoundMenu from "@/components/SoundMenu";
 import ModalFamilia from "@/components/ModalFamilia";
 import ModalAjustes from "@/components/ModalAjustes";
 import GuardianesBoard from "@/components/GuardianesBoard";
+import { asset } from "@/lib/assets";
 
 // Error Boundary — captura crashes de iOS Safari en TreeCanvasFamilia
 class FamiliaErrorBoundary extends Component {
@@ -262,7 +263,9 @@ export default function TreeOfLife() {
   // El submenu (Xperiencias/Xelfies/Xecretos) ya NO se cierra al abrir sus modales.
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden font-apercu bg-[url('/arbol/fondoArbol.webp')] bg-cover bg-center flex flex-col">
+    <div className="relative h-screen w-screen overflow-hidden font-apercu bg-cover bg-center flex flex-col"
+      style={{ backgroundImage: `url("${asset("/arbol/fondoArbol.webp")}")` }}
+    >
 
       <div className="absolute inset-0 pb-[calc(2vh+210px)] pt-14 w-full flex items-center justify-center z-10 pointer-events-none">
         <div className="w-full h-full pointer-events-auto">
@@ -402,7 +405,7 @@ export default function TreeOfLife() {
                       }}
                     >
                       <img
-                        src={icon}
+                        src={asset(icon)}
                         alt=""
                         className="object-contain"
                         style={{ width: "34px", height: "34px" }}
@@ -460,7 +463,7 @@ export default function TreeOfLife() {
               >
                 <div className="flex flex-1 items-center justify-center w-full">
                   <img
-                    src={icon}
+                    src={asset(icon)}
                     alt=""
                     className="w-full object-contain"
                     style={{ maxHeight: "85%" }}

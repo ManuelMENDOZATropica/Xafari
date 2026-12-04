@@ -17,6 +17,9 @@ const Clue = require("./clue");
 const UserXelfie = require("./userXelfie");
 
 const UserPreference = require("./userPreference");
+const ContentOverride = require("./contentOverride");
+const AssetOverride = require("./assetOverride");
+const AuditLog = require("./auditLog");
 // user can have many activities and one activity can be done by many users
 
 User.belongsToMany(Activity, {
@@ -139,4 +142,7 @@ module.exports = {
   UserActivity,
   UserXelfie,
   UserPreference,
+  ContentOverride,
+  AssetOverride,
+  AuditLog,
 };

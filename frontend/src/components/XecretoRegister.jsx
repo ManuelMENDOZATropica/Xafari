@@ -6,6 +6,7 @@ import XafariContext from "./XafariContext";
 import useQrScanner from "@/hooks/useQrScanner";
 import { GUARDIANES, parseActivityQr } from "@/data/guardianes";
 import { textoDormido } from "@/lib/guardianTexto";
+import { asset } from "@/lib/assets";
 
 const TOTAL = Object.keys(GUARDIANES).length;
 
@@ -173,14 +174,14 @@ export default function XecretoRegister({ onClose, previewOnly = false }) {
               >
                 <div className="relative w-48 h-48 flex items-center justify-center">
                   <motion.img
-                    src="/iconos/elipseAvatar.png"
+                    src={asset("/iconos/elipseAvatar.png")}
                     alt=""
                     className="absolute inset-0 w-full h-full object-contain opacity-80"
                     animate={{ rotate: 360 }}
                     transition={{ repeat: Infinity, duration: 12, ease: "linear" }}
                   />
                   <motion.img
-                    src={guardian.img}
+                    src={asset(guardian.img)}
                     alt={guardian.guardian}
                     className="relative z-10 w-[75%] h-[75%] object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.5)]"
                     animate={{ y: [0, -8, 0] }}

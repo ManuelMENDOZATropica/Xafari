@@ -9,7 +9,7 @@ const controller = makeController({
   service,
   toDTO: toXperienciaDTO,
   key: "xperiencia",
-  label: "Xperiencia",
+  label: "Xperiencia", isActivity: true,
   fields: [...["name", "description", "location", "isActive", "minAge", "maxAge", "houseId", "category", "points"], "isValidable", "correctAnswer"],
 });
 

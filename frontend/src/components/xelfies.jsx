@@ -4,6 +4,7 @@ import XafariContext from "./XafariContext";
 import Recompensa from "@/components/Recompensa";
 import { useTranslation } from "react-i18next";
 import QRScannerModal from "./QRScannerModal";
+import { asset } from "@/lib/assets";
 
 const XELFIES = [
   {
@@ -134,14 +135,14 @@ export default function Xelfies({ onOpenMapa }) {
                         {/* Checkbox — mismo icono que Xperiencias */}
                         <div className="relative flex-shrink-0 w-[34px] h-[34px]">
                           <img
-                            src="/iconos/checkXperiencias.png"
+                            src={asset("/iconos/checkXperiencias.png")}
                             alt=""
                             className="w-full h-full object-contain"
                           />
                           {completado && (
                             <div className="absolute" style={{ inset: "10%" }}>
                               <motion.img
-                                src="/iconos/correctXperiencias.png"
+                                src={asset("/iconos/correctXperiencias.png")}
                                 alt={t("completed")}
                                 className="w-full h-full object-contain"
                                 initial={{ opacity: 0, scale: 0.4 }}

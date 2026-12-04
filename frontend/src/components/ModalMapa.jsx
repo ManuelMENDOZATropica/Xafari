@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { asset } from "@/lib/assets";
 
 export default function ModalMapa({ onClose, initialFilter = "xperiencias", fromXelfies = false }) {
   const { t } = useTranslation();
@@ -11,7 +12,7 @@ export default function ModalMapa({ onClose, initialFilter = "xperiencias", from
       {/* Mapa — ocupa todo el espacio disponible */}
       <div className="flex-1 relative overflow-hidden p-3">
         <img
-          src="/mapa/placeholderMapa.webp"
+          src={asset("/mapa/placeholderMapa.webp")}
           alt={t("mapAlt")}
           className="w-full h-full object-cover rounded-2xl"
         />
