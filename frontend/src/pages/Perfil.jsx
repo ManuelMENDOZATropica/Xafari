@@ -153,7 +153,7 @@ export default function Perfil() {
           {baseUser?.avatar && (
             <>
               <img
-                src={`/avatares/cara-${(baseUser.avatar.faceOptions ?? 0) + 1}.webp`}
+                src={`/avatares/cara-${(baseUser.avatar.faceOptions ?? 0) + 1}.webp?v=2`}
                 alt=""
                 draggable={false}
                 className="absolute inset-0 w-full h-full object-contain"

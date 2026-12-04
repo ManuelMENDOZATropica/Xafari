@@ -9,7 +9,7 @@ export default function AvatarRender({ avatarData: avatarFromProps, className = 
   if (!avatarData) return null;
 
   const bodyOptions = ["/avatares/cuerpoNino.webp", "/avatares/cuerpoAdulto.webp"];
-  const faceOptions = Array.from({ length: 23 }, (_, i) => `/avatares/cara-${i + 1}.webp`);
+  const faceOptions = Array.from({ length: 23 }, (_, i) => `/avatares/cara-${i + 1}.webp?v=2`);
 
   const bodyIdx = avatarData.bodyOptions === 0 ? 0 : 1;
   const isChild = bodyIdx === 0;

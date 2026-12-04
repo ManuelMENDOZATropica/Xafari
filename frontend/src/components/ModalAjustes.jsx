@@ -161,7 +161,7 @@ export default function ModalAjustes({ onClose }) {
               {user?.avatar && (
                 <>
                   <img
-                    src={`/avatares/cara-${(user.avatar.faceOptions ?? 0) + 1}.webp`}
+                    src={`/avatares/cara-${(user.avatar.faceOptions ?? 0) + 1}.webp?v=2`}
                     alt=""
                     className="absolute inset-0 w-full h-full object-contain"
                     style={{

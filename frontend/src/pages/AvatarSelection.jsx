@@ -6,7 +6,7 @@ import { getFaceStyle } from "@/data/avatar";
 import { api } from "@/lib/api";
 
 const bodyOptions = ["/avatares/cuerpoNino.webp", "/avatares/cuerpoAdulto.webp"];
-const faceOptions = Array.from({ length: 23 }, (_, i) => `/avatares/cara-${i + 1}.webp`);
+const faceOptions = Array.from({ length: 23 }, (_, i) => `/avatares/cara-${i + 1}.webp?v=2`);
 
 // ── Calcula edad completa ─────────────────────────────────────────────────────
 function calcularEdad(birthdateStr) {
