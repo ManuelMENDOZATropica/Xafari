@@ -10,7 +10,8 @@
 		"migrate": "node migrations/umzug.js",
 		"seed": "node scripts/seed.js",
 		"generate-qrs": "node scripts/generate-qrs.js",
-		"make-admin": "node scripts/make-admin.js"
+		"make-admin": "node scripts/make-admin.js",
+		"migrate-blob-to-s3": "node scripts/migrate-blob-to-s3.js"
 	},
 	"license": "ISC",
 	"devDependencies": {
@@ -20,6 +21,7 @@
 		"supertest": "^7.3.2"
 	},
 	"dependencies": {
+		"@aws-sdk/client-s3": "^3.1184.0",
 		"@vercel/blob": "^2.9.0",
 		"bcrypt": "^6.0.0",
 		"dotenv": "^16.6.1",

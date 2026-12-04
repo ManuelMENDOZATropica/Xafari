@@ -37,9 +37,9 @@ app.use((req, res, next) => {
 app.use(generalLimiter);
 app.use(express.json({ limit: "1mb" }));
 
-// Archivos subidos desde el panel cuando no hay Vercel Blob (dev/tests). Ver services/storage.js.
+// Archivos subidos desde el panel con STORAGE_DRIVER=local (dev/tests). Ver services/storage.js.
 const cms = require("./config/cms");
-if (!cms.BLOB_TOKEN) {
+if (cms.STORAGE_DRIVER === "local") {
   app.use(
     "/uploads",
     express.static(cms.UPLOADS_DIR, {

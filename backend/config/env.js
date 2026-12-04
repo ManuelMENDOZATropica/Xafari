@@ -63,6 +63,14 @@ const env = {
   ADMIN_UPLOAD_LIMIT_MAX: int(process.env.ADMIN_UPLOAD_LIMIT_MAX, 120),
   XPERIENCIA_COOLDOWN_SECONDS: int(process.env.XPERIENCIA_COOLDOWN_SECONDS, 180),
   TIMEZONE: process.env.APP_TIMEZONE || "America/Cancun",
+  // Postgres: correr migraciones (y seed) al arrancar el server. Con varias tasks (ECS) conviene
+  // "false" y correr `npm run migrate` como tarea única antes de desplegar. Default: true.
+  RUN_MIGRATIONS_ON_START: process.env.RUN_MIGRATIONS_ON_START !== "false",
+  // ms que el server mantiene abierta una conexión keep-alive inactiva. Debe ser MAYOR que el
+  // idle timeout del balanceador (ALB = 60 s) para evitar 502 intermitentes.
+  KEEP_ALIVE_TIMEOUT_MS: int(process.env.KEEP_ALIVE_TIMEOUT_MS, 65000),
+  // ms que se espera a que terminen las peticiones en curso tras SIGTERM (ECS da 30 s por defecto).
+  SHUTDOWN_TIMEOUT_MS: int(process.env.SHUTDOWN_TIMEOUT_MS, 20000),
   ENABLE_DOCS:
     process.env.ENABLE_DOCS !== undefined
       ? process.env.ENABLE_DOCS === "true"

@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "optimize-images": "node scripts/optimize-images.mjs",
-    "check-assets": "node scripts/check-asset-refs.mjs"
+    "check-assets": "node scripts/check-asset-refs.mjs",
+    "aws-headers": "node scripts/aws-headers.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.43.0",

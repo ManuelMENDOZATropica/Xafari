@@ -7,5 +7,7 @@ npm-debug.log*
 coverage
 tests
 qrcodes
+uploads
+.vercel
 .git
 .DS_Store

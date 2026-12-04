@@ -3,6 +3,7 @@
 const env = require("../config/env");
 
 env.assertProductionSecrets();
+require("../config/cms").assertStorageConfig();
 require("../models");
 
 module.exports = require("../app");

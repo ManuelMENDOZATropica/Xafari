@@ -169,7 +169,8 @@ module.exports = { seed, XPERIENCIAS, XECRETOS, GASTRO, XELFIE_SPOTS };
 if (require.main === module) {
   // En SQLite crea las tablas si faltan; en Postgres corre antes `npm run migrate`.
   (database.getDialect() === "sqlite" ? database.sync() : Promise.resolve())
-    .then(() => seed())
+    // eslint-disable-next-line global-require
+    .then(() => require("../migrations/umzug").withMigrationLock(database, () => seed()))
     .then(() => database.close())
     .catch((err) => {
       logger.error(err);

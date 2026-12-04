@@ -33,12 +33,15 @@ Plantilla completa y comentada: [`backend/.env.example`](../backend/.env.example
 | `PUBLIC_APP_URL` | recomendada | URL pública de la app; va dentro de los QR |
 | `CORS_ORIGINS` | recomendada | orígenes permitidos, separados por coma |
 | `BLOB_READ_WRITE_TOKEN` | para /admin | Vercel Blob (lo crea Vercel al conectar el almacén) |
+| `STORAGE_DRIVER` | no en Vercel | En Vercel se deja sin definir (usa Blob por el token). En AWS: `s3` con `S3_BUCKET`, `S3_REGION`, `ASSETS_PUBLIC_BASE_URL` |
 | `DB_POOL_MAX` | recomendada | `3` en Vercel (funciones serverless) |
 | `GUARDIANES_MODO` | no | `xecreto` (producción hoy) o `puntos` |
 
 Sin `JWT_SECRET`, `QR_SECRET` o `DATABASE_URL` el servidor no arranca en producción (a propósito).
 
-El frontend no necesita variables: llama a `/api` en su propio dominio y Vercel lo redirige.
+El frontend no necesita variables en Vercel: llama a `/api` en su propio dominio y Vercel lo redirige. Fuera de Vercel (AWS) se construye con `VITE_API_URL=https://api.…`.
+
+Despliegue en AWS (variables completas, IAM, ECS, CloudFront, migración de datos): [`ENTREGA-TI.md`](ENTREGA-TI.md) §8.
 
 ## 3. Publicar
 
@@ -91,9 +94,9 @@ Las migraciones son hacia adelante; si un cambio de esquema sale mal, restaura l
 
 | Tarea | Cómo |
 |---|---|
-| Dar o quitar administrador | Desde `/admin → Administradores`. El primero: `npm run make-admin -- correo` (`--quitar` para revertir) con `DATABASE_URL` de esa base. La persona debe estar registrada. Nunca se puede quedar la app sin admins. |
+| Dar o quitar administrador | Desde `/admin → Administradores`. El primero: `npm run make-admin -- correo` (`--quitar` para revertir) con `DATABASE_URL` de esa base. La persona debe estar registrada. Nunca se puede quedar la app sin admins. En AWS: tarea de ECS con `"command":["node","scripts/make-admin.js","correo"]`. |
 | Editar textos, imágenes, sonidos, actividades | `/admin`. Llega a los usuarios en ~30 s. Todo queda en Historial y se puede revertir. |
-| Generar los QR de Xecretos para imprimir | `QR_SECRET=… PUBLIC_APP_URL=… DATABASE_URL=… npm run generate-qrs -- --out <carpeta>` (usar los valores de **ese** ambiente). No publicar los PNG: con ellos se puede desbloquear sin ir al hotel. |
+| Generar los QR de Xecretos para imprimir | `QR_SECRET=… PUBLIC_APP_URL=… DATABASE_URL=… npm run generate-qrs -- --out <carpeta>` (usar los valores de **ese** ambiente; necesita `npm install` completo, no va en la imagen Docker). No publicar los PNG: con ellos se puede desbloquear sin ir al hotel. |
 | Cambiar el modo de Guardianes | Variable `GUARDIANES_MODO` (`xecreto` / `puntos`) en el backend y volver a publicar. Ver CONTRATO-API §10. |
 | Cargar el inventario de experiencias | `/admin → Actividades` (casa, categoría y puntos por actividad). |
 | Reemplazar un asset en el código | Si cambia una imagen con el **mismo nombre**, sube la versión en la URL (p. ej. `?v=3`) porque los navegadores la guardan 30 días. Las subidas desde /admin no tienen este problema. |
@@ -103,12 +106,14 @@ Las migraciones son hacia adelante; si un cambio de esquema sale mal, restaura l
 
 - Logs: `vercel logs <dominio>` o el dashboard de Vercel (Functions → Logs). El backend usa winston; en producción no registra SQL ni datos personales.
 - Errores de la API: formato `{error, details?}`; los 500 no exponen detalles internos.
-- Salud: `GET /health`.
+- Salud: `GET /health` (no consulta la base; es el health check del ALB en AWS).
+- En AWS: CloudWatch Logs (`/ecs/xafari-api`) y las métricas del target group y de RDS.
 
 ## 6. Respaldos
 
 - Neon guarda historial para restaurar a un punto en el tiempo (según el plan) y permite crear *branches* de la base. Antes de una migración grande: crear un branch de respaldo desde el dashboard de Neon.
-- Vercel Blob: los archivos subidos no se borran al reemplazarlos (el historial del panel puede volver a ellos).
+- Vercel Blob / S3: los archivos subidos no se borran al reemplazarlos (el historial del panel puede volver a ellos).
+- En AWS: snapshots automáticos de RDS (restauración a un punto en el tiempo) y, si se quiere, versionado en el bucket de assets.
 
 ## 7. Calidad
 
