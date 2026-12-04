@@ -78,33 +78,36 @@
   },
   "terms": {
     "title": "Xafari Terms and Conditions",
-    "updated": "Last updated: April 2024",
-    "intro": "These terms govern the use of the Xafari app and outline the basic rules to enjoy the adventure safely and respectfully.",
+    "updated": "Last updated: December 2026",
+    "intro": "These terms govern the use of the Xafari app and set out the basic rules so you can enjoy the adventure safely and respectfully. By creating your account you accept them.",
     "accountTitle": "Account and access",
     "accountList": [
-      "Provide real information so your avatar and progress reflect your experience.",
-      "You are responsible for keeping your login and device secure.",
-      "If you notice unauthorised use, let us know immediately so we can protect your account."
+      "Register real information so your avatar and progress reflect your experience. Each account is personal.",
+      "If you are under 18, you need permission from your parent or guardian to sign up.",
+      "You are responsible for keeping your password and your device confidential.",
+      "If you notice unauthorized use, let us know right away so we can protect your account."
     ],
     "playTitle": "Gameplay and missions",
     "playList": [
-      "Missions are narrative: they do not require dangerous or invasive actions.",
-      "Respect safety signs and follow staff instructions in any physical spaces.",
-      "Progress may be reset if misuse or cheating is detected."
+      "Missions are narrative: they never require dangerous or invasive actions.",
+      "Xecretos and other activities are recorded by scanning their QR code on site. To scan, the app asks for camera permission and only uses it at that moment.",
+      "Respect safety signs and follow staff instructions in physical spaces.",
+      "Progress may be reset if misuse, cheating or code tampering is detected."
     ],
     "conductTitle": "Conduct and community",
     "conductList": [
-      "Respect fellow players and collaborators; avoid offensive or discriminatory language.",
-      "Do not share content that infringes copyrights or others' privacy.",
-      "Follow the rules of each location you visit in and out of the game."
+      "Respect other players and staff; avoid offensive or discriminatory language.",
+      "In family mode, people who join with your invitation see your name, avatar, House and progress. Share the invitation only with your family.",
+      "The leaderboard shows your name, avatar and House to other players.",
+      "Do not share content that infringes copyright or other people's privacy, and follow the rules of each place you visit."
     ],
     "dataTitle": "Data and notifications",
     "dataList": [
-      "We use your data according to the Privacy Notice; you can consult it anytime from the menu.",
-      "Some missions may send notifications; adjust permissions on your device if you prefer.",
-      "We store your progress to sync it across sessions and devices."
+      "We use your data in accordance with the Privacy Notice; you can read it at any time from the menu.",
+      "We store your progress to sync it across sessions and devices.",
+      "You can request correction or deletion of your account through hotel staff."
     ],
     "supportTitle": "Support",
-    "supportDescription": "For questions or requests, email support@xafari.com and include your user and device."
+    "supportDescription": "For questions or requests, please contact hotel staff."
   }
 }

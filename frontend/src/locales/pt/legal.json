@@ -78,33 +78,36 @@
   },
   "terms": {
     "title": "Termos e condições do Xafari",
-    "updated": "Última atualização: Abril de 2024",
-    "intro": "Estes termos regem o uso do aplicativo Xafari e descrevem as regras básicas para aproveitar a aventura com segurança e respeito.",
+    "updated": "Última atualização: dezembro de 2026",
+    "intro": "Estes termos regulam o uso do aplicativo Xafari e descrevem as regras básicas para você aproveitar a aventura com segurança e respeito. Ao criar sua conta, você os aceita.",
     "accountTitle": "Conta e acesso",
     "accountList": [
-      "Informe dados reais para que seu avatar e progresso reflitam sua experiência.",
-      "Você é responsável por manter seu acesso e dispositivo seguros.",
-      "Se notar uso não autorizado, avise-nos imediatamente para proteger sua conta."
+      "Cadastre informações reais para que seu avatar e seu progresso reflitam sua experiência. Cada conta é pessoal.",
+      "Se você tem menos de 18 anos, precisa da autorização do seu pai, mãe ou responsável para se cadastrar.",
+      "Você é responsável por manter a confidencialidade da sua senha e do seu dispositivo.",
+      "Se detectar uso não autorizado, avise-nos imediatamente para proteger sua conta."
     ],
     "playTitle": "Jogo e missões",
     "playList": [
-      "As missões são narrativas: não exigem ações perigosas ou invasivas.",
-      "Respeite as sinalizações de segurança e siga as orientações da equipe nos espaços físicos.",
-      "O progresso pode ser reiniciado se for detectado uso indevido ou trapaças."
+      "As missões são narrativas: não exigem ações perigosas nem invasivas.",
+      "Os Xecretos e outras atividades são registrados escaneando o código QR no local. Para escanear, o app pede permissão para usar a câmera e só a usa nesse momento.",
+      "Respeite a sinalização de segurança e siga as instruções da equipe nos espaços físicos.",
+      "O progresso pode ser reiniciado se for detectado uso indevido, trapaça ou manipulação dos códigos."
     ],
     "conductTitle": "Convivência e comunidade",
     "conductList": [
       "Respeite outros jogadores e colaboradores; evite linguagem ofensiva ou discriminatória.",
-      "Não compartilhe conteúdo que viole direitos autorais ou a privacidade de terceiros.",
-      "Siga as regras de cada local que visitar dentro e fora do jogo."
+      "No modo família, as pessoas que entram com o seu convite veem seu nome, avatar, Casa e progresso. Compartilhe o convite apenas com sua família.",
+      "O pódio mostra seu nome, avatar e Casa para outros jogadores.",
+      "Não compartilhe conteúdo que viole direitos autorais ou a privacidade de terceiros, e siga as regras de cada local que visitar."
     ],
     "dataTitle": "Dados e notificações",
     "dataList": [
-      "Usamos seus dados conforme o Aviso de Privacidade; consulte-o a qualquer momento pelo menu.",
-      "Algumas missões podem enviar notificações; ajuste as permissões no seu dispositivo se preferir.",
-      "Armazenamos seu progresso para sincronizá-lo entre sessões e dispositivos."
+      "Usamos seus dados de acordo com o Aviso de Privacidade; consulte-o a qualquer momento no menu.",
+      "Guardamos seu progresso para sincronizá-lo entre sessões e dispositivos.",
+      "Você pode solicitar a correção ou exclusão da sua conta com a equipe do hotel."
     ],
     "supportTitle": "Suporte",
-    "supportDescription": "Para dúvidas ou solicitações, escreva para suporte@xafari.com informando seu usuário e dispositivo."
+    "supportDescription": "Para dúvidas ou solicitações, fale com a equipe do hotel."
   }
 }
