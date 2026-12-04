@@ -70,7 +70,7 @@ const RECT_LIENZO = { x: 0, y: 0, w: LIENZO.w, h: LIENZO.h };
 const K_EXPR = 0.77;
 const RECT_EXPRESION = { x: 375 - 379 * K_EXPR, y: 452 - 267 * K_EXPR, w: 750 * K_EXPR, h: 750 * K_EXPR };
 
-export const capaSrc = (n, capa) => `/avatares/capas/cara-${n}/${capa}.webp`;
+export const capaSrc = (n, capa) => `/avatares/capas/cara-${n}/${capa}.webp?v=2`; // v=2: bases con cabeza completa
 export const expresionSrc = (n) => `/avatares/expresiones/expresion-${n}.webp`;
 export const caraCompletaSrc = (n) => `/avatares/cara-${n}.webp?v=2`;
 
