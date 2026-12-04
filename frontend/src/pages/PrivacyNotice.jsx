@@ -16,7 +16,7 @@ export default function PrivacyNotice({ onClose }) {
 
   return (
     <motion.div
-      className="relative min-h-screen font-apercu"
+      className="relative h-full overflow-y-auto overflow-x-hidden font-apercu"
       style={{ backgroundColor: "#F7F3EA", color: "#233C15" }}
       initial={{ scale: 0.92, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
@@ -25,7 +25,7 @@ export default function PrivacyNotice({ onClose }) {
     >
       {/* ── Header fijo ───────────────────────────────────────────── */}
       <div
-        className="sticky top-0 z-20 flex items-center justify-between px-6 py-4"
+        className="sticky top-0 z-20 mx-auto flex max-w-md items-center justify-between px-6 py-4"
         style={{ backgroundColor: "#F7F3EA" }}
       >
         <h1

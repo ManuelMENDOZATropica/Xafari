@@ -98,7 +98,12 @@ export default function Xelfies({ onOpenMapa }) {
   return (
     <div className="w-full h-full">
       <div className="relative w-full h-full font-apercu bg-[#7b5226] rounded-[10px]">
-        <div className="absolute inset-0 w-full h-full overflow-hidden flex flex-col z-10">
+        {/* Con el escáner abierto la lista se oculta: si no, sus tarjetas asoman
+            entre el escáner y el submenú. */}
+        <div
+          className="absolute inset-0 w-full h-full overflow-hidden flex flex-col z-10"
+          style={{ visibility: scannerXelfie ? "hidden" : undefined }}
+        >
 
           {/* Lista de tarjetas — igual padding que XperienciasXtop */}
           <div className="flex-1 overflow-y-auto px-3 pb-[75px] pt-3">

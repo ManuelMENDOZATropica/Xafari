@@ -24,8 +24,8 @@ export default function TermsConditions() {
   );
 
   return (
-    <div className="relative min-h-screen overflow-hidden font-apercu text-gray-800">
-      <div className="absolute inset-0">
+    <div className="relative h-full overflow-y-auto overflow-x-hidden font-apercu text-gray-800">
+      <div className="fixed inset-0">
         <img
           src="/arbol/fondoArbol.webp"
           alt=""
@@ -34,12 +34,12 @@ export default function TermsConditions() {
         <div className="absolute inset-0 bg-white/85 backdrop-blur-sm" />
       </div>
 
-      <div className="relative z-10 mx-auto flex min-h-screen max-w-5xl flex-col gap-8 px-4 pb-12 pt-6 md:px-10">
+      <div className="relative z-10 mx-auto flex min-h-full max-w-md flex-col gap-8 px-4 pb-12 pt-6">
         <div className="flex items-center justify-between">
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-gray-800 shadow-md transition hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-white p-0 text-gray-800 shadow-md transition hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             aria-label={t("back")}
           >
             <img src="/iconos/icon_regresar.svg" alt={t("back")} className="w-6 h-6" />

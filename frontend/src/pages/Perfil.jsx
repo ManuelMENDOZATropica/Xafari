@@ -102,7 +102,7 @@ export default function Perfil() {
 
   return (
     <div
-      className="relative min-h-screen w-screen overflow-y-auto font-apercu"
+      className="relative h-full w-screen overflow-y-auto overflow-x-hidden font-apercu"
       style={{ backgroundColor: "#e8dcc4" }}
     >
       {/* Textura sutil */}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
+import { createPortal } from "react-dom";
 import CloseIcon from "./CloseIcon";
 
 import pistaImg from "/instruccionesXecretos/pista.webp";
@@ -31,7 +32,9 @@ export default function ModalInstruccionesXecretos({ show, onClose }) {
     return () => clearInterval(interval);
   }, [show]);
 
-  return (
+  // Portal al <body>: el modal vive dentro del panel de Xecretos (z-20) y, sin
+  // portal, la barra inferior (z-30) tapaba su parte baja y el botón "Entendido".
+  return createPortal(
     <AnimatePresence>
       {show && (
         <motion.div
@@ -41,14 +44,16 @@ export default function ModalInstruccionesXecretos({ show, onClose }) {
           exit={{ opacity: 0 }}
         >
           <motion.div
-            className="bg-white/90 backdrop-blur-lg rounded-2xl shadow-xl w-[90%] max-w-lg p-6 relative"
+            className="bg-white/90 backdrop-blur-lg rounded-2xl shadow-xl w-[90%] max-w-[420px] p-6 relative"
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.8, opacity: 0 }}
             transition={{ duration: 0.3, ease: "easeInOut" }}
           >
             <button
+              type="button"
               onClick={onClose}
+              aria-label={t("close")}
               className="absolute top-4 right-4 text-gray-600 hover:text-black bg-transparent border-none p-0 m-0"
               title={t("close")}
             >
@@ -101,6 +106,7 @@ export default function ModalInstruccionesXecretos({ show, onClose }) {
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

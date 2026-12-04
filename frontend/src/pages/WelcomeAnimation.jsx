@@ -37,7 +37,8 @@ export default function WelcomeToAvatarTransition() {
 
       {!showAvatar && (
         <div className="absolute z-10 inset-0 flex flex-col items-center justify-center px-6 text-center">
-          <div className="max-w-md space-y-2">
+          {/* En escritorio el fondo recortado deja follaje oscuro detrás del texto: panel claro como el de Login */}
+          <div className="max-w-md space-y-2 md:rounded-2xl md:bg-white/75 md:px-8 md:py-6 md:shadow-md md:backdrop-blur-sm">
             <p className="text-lg md:text-xl text-gray-800 font-medium drop-shadow-sm">
               {t("welcomeApprentice")}
             </p>

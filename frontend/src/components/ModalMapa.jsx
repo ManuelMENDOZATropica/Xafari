@@ -18,10 +18,12 @@ export default function ModalMapa({ onClose, initialFilter = "xperiencias", from
         {/* Botón volver — solo cuando venimos desde Xelfies */}
         {fromXelfies && (
           <button
+            type="button"
             onClick={onClose}
-            className="absolute top-5 left-5 z-20 w-9 h-9 flex items-center justify-center rounded-full bg-black/40 backdrop-blur-sm text-white hover:bg-black/60 active:scale-95 transition-all shadow-lg"
+            aria-label={t("back")}
+            className="absolute top-5 left-5 z-20 w-9 h-9 p-0 flex items-center justify-center rounded-full bg-black/40 backdrop-blur-sm text-white hover:bg-black/60 active:scale-95 transition-all shadow-lg"
           >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+            <svg aria-hidden="true" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
           </button>

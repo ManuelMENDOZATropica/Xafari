@@ -22,6 +22,12 @@
   --color-info:               #658F9B;
   --color-success:            #4E7A3F;
 
+  /* La app tiene una sola paleta: los controles nativos (inputs, selects,
+     barras de scroll) no deben cambiar a oscuro con el sistema. */
+  color-scheme: light;
+  color: var(--color-primary);
+  background-color: var(--color-secondary);
+
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -29,13 +35,12 @@
 }
 
 
+/* Enlaces: heredan el color del texto (antes la plantilla de Vite los pintaba
+   de azul #646cff). Cada enlace con color propio lo define con sus clases. */
 a {
   font-weight: 500;
-  color: #646cff;
+  color: inherit;
   text-decoration: inherit;
-}
-a:hover {
-  color: #535bf2;
 }
 
 html {
@@ -64,6 +69,10 @@ h1 {
   line-height: 1.1;
 }
 
+/* Base de botones (heredada de la plantilla de Vite). Se conservan medidas y
+   fondo crema de la app, pero SIN depender del esquema de color del sistema:
+   antes, con el sistema en modo oscuro, los botones sin fondo propio salían
+   negros (#1a1a1a) y al pasar el mouse tenían borde azul (#646cff). */
 button {
   border-radius: 8px;
   border: 1px solid transparent;
@@ -71,31 +80,14 @@ button {
   font-size: 1em;
   font-weight: 500;
   font-family: "Volume TC", sans-serif;
-  background-color: #1a1a1a;
+  background-color: var(--color-surface);
+  color: inherit;
   cursor: pointer;
   transition: border-color 0.25s;
 }
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
 button:focus-visible {
   outline: 4px auto -webkit-focus-ring-color;
 }
-
-@media (prefers-color-scheme: light) {
-  :root {
-    color: var(--color-primary);
-    background-color: var(--color-secondary);
-  }
-  a:hover {
-    color: var(--color-primary-variant);
-  }
-  button {
-    background-color: var(--color-surface);
-  }
-}
-
 
 /* Fuentes en woff2 (convertidas de OTF con fonttools). Solo los pesos que usa la app:
    400, 400 italic, 500, 700 (también cubre 600) y 900 (también cubre 800). */

@@ -407,7 +407,7 @@ export default function Register() {
             />
           </TextfieldWrapper>
           {emailInvalid && (
-            <p style={{ marginTop: "-10px", fontSize: "12px", color: "#9C3E32", fontFamily: "'Apercu Pro', sans-serif", fontWeight: 500 }}>
+            <p role="alert" style={{ marginTop: "-10px", fontSize: "12px", color: "#F7F3EA", fontFamily: "'Apercu Pro', sans-serif", fontWeight: 500 }}>
               {t("registerFlow.errors.invalidEmail")}
             </p>
           )}
@@ -459,7 +459,7 @@ export default function Register() {
           {/* Indicador de coincidencia */}
           {formData.confirmPassword.length > 0 && (
             <p style={{ marginTop: "-8px", fontSize: "11px", fontFamily: "'Apercu Pro', sans-serif", fontWeight: 600,
-              color: pwdMatch ? "#27ae60" : "#c0392b" }}>
+              color: "#F7F3EA" }}>
               {pwdMatch ? t("registerFlow.pwd.match") : t("passwordsDoNotMatch")}
             </p>
           )}
@@ -554,8 +554,11 @@ export default function Register() {
       style={{
         position: "relative",
         width: "100vw",
-        minHeight: "100dvh",
-        overflow: "hidden",
+        // Altura del viewport con scroll propio: en pantallas bajas (iPhone SE) el
+        // botón y las casillas quedaban fuera, porque #root no hace scroll.
+        height: "100dvh",
+        overflowX: "hidden",
+        overflowY: "auto",
         backgroundColor: "rgba(107, 138, 80, 1)",
       }}
     >
@@ -563,7 +566,7 @@ export default function Register() {
       <div
         aria-hidden="true"
         style={{
-          position: "absolute",
+          position: "fixed",
           inset: 0,
           backgroundImage: "url('/img/patron.svg')",
           backgroundRepeat: "repeat",
@@ -588,6 +591,11 @@ export default function Register() {
           flexDirection: "column",
           minHeight: "100dvh",
           padding: "0 35px",
+          // Escritorio: columna de ancho de teléfono, centrada
+          width: "100%",
+          maxWidth: "420px",
+          margin: "0 auto",
+          boxSizing: "border-box",
         }}
       >
         {/* Título — Volume TC, tamaño por step */}
@@ -617,7 +625,7 @@ export default function Register() {
 
         {/* Casillas — solo step 2, arriba del botón */}
         {step === 2 && (
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", marginBottom: "16px" }}>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", marginTop: "16px", marginBottom: "16px" }}>
             {isMinor && (
               <ConsentCheckbox
                 checked={formData.parentalConsent}

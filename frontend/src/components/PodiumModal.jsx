@@ -18,17 +18,24 @@ function Stat({ valor, etiqueta }) {
   );
 }
 
-// Icono real de cada Casa desde /iconos/
-function CasaGlyph({ casaKey, className = "h-5 w-5" }) {
-  const src = casaKey === "todos"
+// "Casa Agua", "agua" o "AGUA" → "agua" (la BD puede traer cualquiera de esas formas).
+const normCasa = (casa) =>
+  String(casa || "").trim().toLowerCase().replace(/^casa\s+/, "");
+
+// Icono real de cada Casa desde /iconos/ (nada si la casa no se reconoce: evita imagen rota)
+function CasaGlyph({ casaKey, className = "h-5 w-5", light = false }) {
+  const key = normCasa(casaKey);
+  if (!CASAS.includes(key)) return null;
+  const src = key === "todos"
     ? "/iconos/icon_casas.svg"
-    : `/iconos/icon_casa${casaKey}.svg`;
+    : `/iconos/icon_casa${key}.svg`;
   return (
     <img
       src={src}
       alt=""
       className={className}
-      style={{ objectFit: "contain" }}
+      // Los SVG son café oscuro (#482722): sobre el chip café inactivo no se veían.
+      style={{ objectFit: "contain", filter: light ? "brightness(0) invert(1)" : undefined, opacity: light ? 0.9 : undefined }}
     />
   );
 }
@@ -65,7 +72,7 @@ export default function PodiumModal({ periodo = "siempre" }) {
   const listaFiltrada = useMemo(() => {
     const base = filtro === "todos"
       ? jugadores
-      : jugadores.filter((j) => j.casa === filtro);
+      : jugadores.filter((j) => normCasa(j.casa) === filtro);
     return base.map((j, i) => ({ ...j, rank: i + 1 }));
   }, [jugadores, filtro]);
 
@@ -145,7 +152,7 @@ export default function PodiumModal({ periodo = "siempre" }) {
                 }}
               >
                 {casa === "todos" ? t("leaderboard.all") : t("registerFlow.casaLabel", { name: casa.charAt(0).toUpperCase() + casa.slice(1) })}
-                {casa !== "todos" && <CasaGlyph casaKey={casa} className="h-4 w-4" />}
+                {casa !== "todos" && <CasaGlyph casaKey={casa} className="h-4 w-4" light={!activo} />}
               </button>
             );
           })}

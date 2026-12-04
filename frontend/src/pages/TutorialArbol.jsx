@@ -102,7 +102,7 @@ export default function TutorialArbol() {
               style={{ zIndex: 62 }}
             >
               <div className="flex flex-col items-center gap-3 px-3 w-full">
-                <div className="grid grid-cols-4 gap-2 w-full" style={{ opacity: 0.5 }}>
+                <div className="grid grid-cols-4 gap-2 w-full max-w-[420px] mx-auto" style={{ opacity: 0.5 }}>
                   {[
                     { key: "arbol",   label: "Árbol",   icon: "/iconos/icono-arbol.svg",   active: false },
                     { key: "mapa",    label: "Mapa",    icon: "/iconos/icono-mapa.svg",    active: false },
@@ -152,7 +152,7 @@ export default function TutorialArbol() {
           >
             {/* ── Panel modal Xperiencias (réplica de TreeOfLife) ── */}
             <div
-              className="absolute top-[8%] left-[12px] right-[12px]"
+              className="absolute top-[8%] inset-x-0 mx-auto w-[calc(100%-24px)] max-w-[420px]"
               style={{ bottom: "calc(2vh + 160px)" }}
             >
               <div className="relative h-full w-full rounded-t-3xl overflow-hidden bg-[#7b5226]">
@@ -169,7 +169,7 @@ export default function TutorialArbol() {
 
                 {/* Submenú: Xperiencias / Xelfies / Xecretos */}
                 <div className="w-full flex justify-center">
-                  <div className="flex items-stretch gap-0 rounded-2xl bg-[#7b5226] text-white shadow-xl max-w-3xl w-full justify-center overflow-hidden">
+                  <div className="flex items-stretch gap-0 rounded-2xl bg-[#7b5226] text-white shadow-xl max-w-[420px] w-full justify-center overflow-hidden">
                     {[
                       { key: "xperiencias", label: "Xperiencias", icon: "/iconos/xperiencias.svg", selected: true },
                       { key: "xelfies",     label: "Xelfies",     icon: "/iconos/xelfies.svg",     selected: false },
@@ -190,7 +190,7 @@ export default function TutorialArbol() {
                 </div>
 
                 {/* Nav: Árbol / Mapa / Podio / Ajustes */}
-                <div className="grid grid-cols-4 gap-2 w-full" style={{ opacity: 0.5 }}>
+                <div className="grid grid-cols-4 gap-2 w-full max-w-[420px] mx-auto" style={{ opacity: 0.5 }}>
                   {[
                     { key: "arbol",   label: "Árbol",   icon: "/iconos/icono-arbol.svg",   active: true },
                     { key: "mapa",    label: "Mapa",    icon: "/iconos/icono-mapa.svg",    active: false },
@@ -229,8 +229,10 @@ export default function TutorialArbol() {
             <div style={{
               position: "absolute",
               top: "8%",
-              left: "12px",
-              right: "12px",
+              left: "50%",
+              transform: "translateX(-50%)",
+              width: "calc(100% - 24px)",
+              maxWidth: "420px",
               bottom: "calc(2vh + 160px)",
               display: "flex",
               alignItems: "center",
@@ -283,7 +285,7 @@ export default function TutorialArbol() {
           >
             {/* ── Panel modal Xelfies ── */}
             <div
-              className="absolute top-[8%] left-[12px] right-[12px]"
+              className="absolute top-[8%] inset-x-0 mx-auto w-[calc(100%-24px)] max-w-[420px]"
               style={{ bottom: "calc(2vh + 160px)" }}
             >
               <div className="relative h-full w-full rounded-t-3xl overflow-hidden bg-[#7b5226]">
@@ -300,7 +302,7 @@ export default function TutorialArbol() {
 
                 {/* Submenú: Xelfies seleccionado */}
                 <div className="w-full flex justify-center">
-                  <div className="flex items-stretch gap-0 rounded-2xl bg-[#7b5226] text-white shadow-xl max-w-3xl w-full justify-center overflow-hidden">
+                  <div className="flex items-stretch gap-0 rounded-2xl bg-[#7b5226] text-white shadow-xl max-w-[420px] w-full justify-center overflow-hidden">
                     {[
                       { key: "xperiencias", label: "Xperiencias", icon: "/iconos/xperiencias.svg", selected: false },
                       { key: "xelfies",     label: "Xelfies",     icon: "/iconos/xelfies.svg",     selected: true },
@@ -321,7 +323,7 @@ export default function TutorialArbol() {
                 </div>
 
                 {/* Nav con opacidad */}
-                <div className="grid grid-cols-4 gap-2 w-full" style={{ opacity: 0.5 }}>
+                <div className="grid grid-cols-4 gap-2 w-full max-w-[420px] mx-auto" style={{ opacity: 0.5 }}>
                   {[
                     { key: "arbol",   label: "Árbol",   icon: "/iconos/icono-arbol.svg",   active: true },
                     { key: "mapa",    label: "Mapa",    icon: "/iconos/icono-mapa.svg",    active: false },
@@ -360,8 +362,10 @@ export default function TutorialArbol() {
             <div style={{
               position: "absolute",
               top: "8%",
-              left: "12px",
-              right: "12px",
+              left: "50%",
+              transform: "translateX(-50%)",
+              width: "calc(100% - 24px)",
+              maxWidth: "420px",
               bottom: "calc(2vh + 160px)",
               display: "flex",
               alignItems: "center",
@@ -414,7 +418,7 @@ export default function TutorialArbol() {
           >
             {/* ── Panel modal Xecretos ── */}
             <div
-              className="absolute top-[8%] left-[12px] right-[12px]"
+              className="absolute top-[8%] inset-x-0 mx-auto w-[calc(100%-24px)] max-w-[420px]"
               style={{ bottom: "calc(2vh + 160px)" }}
             >
               <div className="relative h-full w-full rounded-t-3xl overflow-hidden bg-[#7b5226]">
@@ -431,7 +435,7 @@ export default function TutorialArbol() {
 
                 {/* Submenú: Xecretos seleccionado */}
                 <div className="w-full flex justify-center">
-                  <div className="flex items-stretch gap-0 rounded-2xl bg-[#7b5226] text-white shadow-xl max-w-3xl w-full justify-center overflow-hidden">
+                  <div className="flex items-stretch gap-0 rounded-2xl bg-[#7b5226] text-white shadow-xl max-w-[420px] w-full justify-center overflow-hidden">
                     {[
                       { key: "xperiencias", label: "Xperiencias", icon: "/iconos/xperiencias.svg", selected: false },
                       { key: "xelfies",     label: "Xelfies",     icon: "/iconos/xelfies.svg",     selected: false },
@@ -452,7 +456,7 @@ export default function TutorialArbol() {
                 </div>
 
                 {/* Nav con opacidad */}
-                <div className="grid grid-cols-4 gap-2 w-full" style={{ opacity: 0.5 }}>
+                <div className="grid grid-cols-4 gap-2 w-full max-w-[420px] mx-auto" style={{ opacity: 0.5 }}>
                   {[
                     { key: "arbol",   label: "Árbol",   icon: "/iconos/icono-arbol.svg",   active: true },
                     { key: "mapa",    label: "Mapa",    icon: "/iconos/icono-mapa.svg",    active: false },
@@ -491,8 +495,10 @@ export default function TutorialArbol() {
             <div style={{
               position: "absolute",
               top: "8%",
-              left: "12px",
-              right: "12px",
+              left: "50%",
+              transform: "translateX(-50%)",
+              width: "calc(100% - 24px)",
+              maxWidth: "420px",
               bottom: "calc(2vh + 160px)",
               display: "flex",
               alignItems: "center",
@@ -554,6 +560,9 @@ export default function TutorialArbol() {
                 position: "absolute",
                 bottom: "-2%",
                 left: 0, right: 0,
+                // Escritorio: la guacamaya se queda junto a la columna de teléfono
+                maxWidth: "420px",
+                margin: "0 auto",
                 display: "flex",
                 justifyContent: step === 2 ? "flex-end" : step === 3 ? "flex-start" : "center",
               }}

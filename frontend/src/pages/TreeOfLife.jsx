@@ -409,7 +409,7 @@ export default function TreeOfLife() {
                       />
                       <span
                         style={{ fontFamily: "'Volume TC Sans', sans-serif" }}
-                        className="text-sm tracking-wide max-w-full truncate"
+                        className="text-[13px] tracking-normal min-[400px]:text-sm min-[400px]:tracking-wide max-w-full truncate"
                       >
                         {label}
                       </span>
@@ -434,7 +434,7 @@ export default function TreeOfLife() {
                 label: t("nav.map"),
                 icon: "/iconos/icono-mapa.svg",
                 active: showMapaModal,
-                onClick: handleOpenMapa,
+                onClick: () => handleOpenMapa("xperiencias"), // sin el evento de click como filtro
               },
               {
                 key: "podio",
@@ -481,7 +481,7 @@ export default function TreeOfLife() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <div className="pointer-events-auto absolute top-[8%] left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[420px]" style={{ bottom: "calc(2vh + 160px)" }}>
+            <div className="pointer-events-auto absolute top-[8%] inset-x-0 mx-auto w-[calc(100%-24px)] max-w-[420px]" style={{ bottom: "calc(2vh + 160px)" }}>
               <div className="relative h-full w-full rounded-3xl overflow-hidden bg-[#7b5226]">
 
 
@@ -500,7 +500,7 @@ export default function TreeOfLife() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <div className="pointer-events-auto absolute top-[8%] left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[420px]" style={{ bottom: "calc(2vh + 221px)" }}>
+            <div className="pointer-events-auto absolute top-[8%] inset-x-0 mx-auto w-[calc(100%-24px)] max-w-[420px]" style={{ bottom: "calc(2vh + 221px)" }}>
               <div className="relative h-full w-full rounded-3xl overflow-hidden">
                 <ModalFamilia onClose={() => setShowFamiliaModal(false)} />
               </div>
@@ -517,7 +517,7 @@ export default function TreeOfLife() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <div className="pointer-events-auto absolute top-[8%] left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[420px]" style={{ bottom: "calc(2vh + 221px)" }}>
+            <div className="pointer-events-auto absolute top-[8%] inset-x-0 mx-auto w-[calc(100%-24px)] max-w-[420px]" style={{ bottom: "calc(2vh + 221px)" }}>
               <div className="relative h-full w-full overflow-hidden">
                 <XecretosCards
                   onClose={(nuevaInsignia) => {
@@ -541,7 +541,7 @@ export default function TreeOfLife() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <div className="pointer-events-auto absolute top-[8%] left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[420px]" style={{ bottom: "calc(2vh + 221px)" }}>
+            <div className="pointer-events-auto absolute top-[8%] inset-x-0 mx-auto w-[calc(100%-24px)] max-w-[420px]" style={{ bottom: "calc(2vh + 221px)" }}>
               <div className="relative h-full w-full rounded-3xl overflow-hidden bg-[#7b5226]">
                 <GuardianesBoard onClose={() => setShowGuardianesModal(false)} />
               </div>
@@ -558,7 +558,7 @@ export default function TreeOfLife() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <div className="pointer-events-auto absolute top-[8%] left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[420px]" style={{ bottom: "calc(2vh + 160px)" }}>
+            <div className="pointer-events-auto absolute top-[8%] inset-x-0 mx-auto w-[calc(100%-24px)] max-w-[420px]" style={{ bottom: "calc(2vh + 160px)" }}>
               <div className="relative h-full w-full rounded-t-3xl overflow-hidden bg-[#7b5226]">
                 <XperienciasXtop
                   onClose={(nuevaInsignia) => {
@@ -581,7 +581,7 @@ export default function TreeOfLife() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <div className="pointer-events-auto absolute top-[8%] left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[420px]" style={{ bottom: "calc(2vh + 160px)" }}>
+            <div className="pointer-events-auto absolute top-[8%] inset-x-0 mx-auto w-[calc(100%-24px)] max-w-[420px]" style={{ bottom: "calc(2vh + 160px)" }}>
               <div className="relative h-full w-full rounded-3xl overflow-hidden bg-[#7b5226]">
                 <PodiumModal onClose={() => setShowPodiumModal(false)} periodo={podioPerido} />
               </div>
@@ -598,7 +598,7 @@ export default function TreeOfLife() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <div className="pointer-events-auto absolute top-[8%] left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[420px]" style={{ bottom: mapaFromXelfies ? "calc(2vh + 221px)" : "calc(2vh + 160px)" }}>
+            <div className="pointer-events-auto absolute top-[8%] inset-x-0 mx-auto w-[calc(100%-24px)] max-w-[420px]" style={{ bottom: mapaFromXelfies ? "calc(2vh + 221px)" : "calc(2vh + 160px)" }}>
               <div className="relative h-full w-full rounded-3xl overflow-hidden bg-[#7b5226]">
                 <ModalMapa
                   initialFilter={mapaFilter}
@@ -621,7 +621,12 @@ export default function TreeOfLife() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <div className="pointer-events-auto absolute top-[8%] left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[420px]" style={{ bottom: "calc(2vh + 160px)" }}>
+            {/* Con el mapa abierto desde Xelfies, el panel se oculta (sin desmontarse):
+                si no, su franja inferior asoma entre el mapa y el submenú. */}
+            <div
+              className="pointer-events-auto absolute top-[8%] inset-x-0 mx-auto w-[calc(100%-24px)] max-w-[420px]"
+              style={{ bottom: "calc(2vh + 160px)", visibility: showMapaModal && mapaFromXelfies ? "hidden" : undefined }}
+            >
               <div className="relative h-full w-full rounded-t-3xl overflow-hidden bg-[#7b5226]">
                 <Xelfies onClose={() => setShowXelfiesModal(false)} onOpenMapa={() => handleOpenMapa("xelfies")} />
               </div>

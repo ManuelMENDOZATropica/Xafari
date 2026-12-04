@@ -241,14 +241,14 @@ export default function ModalAjustes({ onClose }) {
             <Link
               to="/privacy"
               onClick={onClose}
-              className="inline-flex items-center justify-center rounded-full bg-[#4a2e0e] px-6 py-2.5 text-sm font-semibold text-[#f4ead9] shadow-md transition-transform active:scale-95"
+              className="inline-flex flex-1 items-center justify-center rounded-full bg-[#4a2e0e] px-3 py-2.5 text-center text-sm font-semibold leading-tight text-[#f4ead9] shadow-md transition-transform active:scale-95"
             >
               {t("settingsLegalButton")}
             </Link>
             <button
               type="button"
               onClick={cerrarSesion}
-              className="inline-flex items-center justify-center rounded-full bg-[#9e3b32] px-6 py-2.5 text-sm font-semibold text-[#f4ead9] shadow-md transition-transform active:scale-95"
+              className="inline-flex flex-1 items-center justify-center self-stretch rounded-full bg-[#9e3b32] px-3 py-2.5 text-center text-sm font-semibold leading-tight text-[#f4ead9] shadow-md transition-transform active:scale-95"
             >
               {t("logout")}
             </button>
