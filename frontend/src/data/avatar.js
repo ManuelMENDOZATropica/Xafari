@@ -44,7 +44,7 @@ export const VIEWBOX_COMPLETO = `0 0 ${LIENZO.w} ${LIENZO.h}`;
 const FAMILIA_A = new Set([1, 2, 3, 4, 5, 6, 16, 18, 19, 20, 23]); // cabeza grande
 const familia = (n) => (FAMILIA_A.has(n) ? "A" : "B");
 // A → B (B → A es la inversa). s = escala alrededor del centro del lienzo; tx, ty en px del lienzo.
-const AJUSTE_CABEZA = { s: 0.93, tx: -4, ty: 24 }; // cabello, accesorios, sombrero, expresiones
+const AJUSTE_CABEZA = { s: 0.927, tx: -1, ty: 18 }; // cabello, accesorios, sombrero, expresiones
 const AJUSTE_RASGOS = { s: 0.98, tx: 0, ty: 12 };
 
 function ajuste(origen, destino, base) {
