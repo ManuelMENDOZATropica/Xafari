@@ -14,5 +14,15 @@
   "saveAvatarAndContinue": "Salvar e continuar",
   "face": "Rosto",
   "randomize": "Aleatório",
-  "reset": "Reiniciar"
+  "reset": "Reiniciar",
+  "avatarTabSkin": "Pele",
+  "avatarTabFeatures": "Rosto",
+  "avatarTabHair": "Cabelo",
+  "avatarTabAccessories": "Acessórios",
+  "avatarTabHat": "Chapéu",
+  "avatarNone": "Nenhum",
+  "avatarWithHat": "Com chapéu",
+  "avatarWithoutHat": "Sem chapéu",
+  "avatarExpression": "Expressão {{n}}",
+  "avatarOptionOf": "{{parte}} {{n}}"
 }

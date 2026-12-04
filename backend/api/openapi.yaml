@@ -64,7 +64,25 @@ components:
         faltanPropios: { type: integer, description: "Solo en 409 guardian_dormido: de esos, cuántos deben ser de su casa" }
     Avatar:
       type: object
-      additionalProperties: true
+      description: "Solo se guardan estas claves; las demás se descartan. Valores fuera de rango → 400. Sin `partes` se deriva de faceOptions."
+      properties:
+        bodyOptions: { type: integer, enum: [0, 1], description: "0 niño, 1 adulto" }
+        faceOptions: { type: integer, minimum: 0, maximum: 22 }
+        partes:
+          type: object
+          nullable: true
+          required: [piel, rasgos, cabello]
+          properties:
+            piel: { type: integer, minimum: 1, maximum: 23, description: "cara-base y pañoleta de la cara N" }
+            rasgos: { type: integer, minimum: 1, maximum: 23 }
+            cabello: { type: integer, minimum: 1, maximum: 23 }
+            accesorios: { type: integer, enum: [4, 20], nullable: true, description: "null = ninguno (default)" }
+            sombrero:
+              description: "true (default) = el sombrero del cabello elegido; false = sin sombrero; N = el de la cara N"
+              oneOf:
+                - { type: boolean }
+                - { type: integer, minimum: 1, maximum: 23 }
+            expresion: { type: integer, minimum: 1, maximum: 14, nullable: true, description: "Si viene, sustituye a rasgos" }
     UserActivity:
       type: object
       properties:

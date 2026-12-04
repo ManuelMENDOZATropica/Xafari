@@ -2,7 +2,7 @@ import { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import XafariContext from "../components/XafariContext";
-import { FACE_OFFSETS } from "@/data/avatar";
+import AvatarFace from "../components/AvatarFace";
 import SoundMenu from "../components/SoundMenu";
 import { api, ApiError } from "@/lib/api";
 import { asset } from "@/lib/assets";
@@ -153,22 +153,25 @@ export default function Perfil() {
           {/* Cara encima */}
           {baseUser?.avatar && (
             <>
-              <img
-                src={asset(`/avatares/cara-${(baseUser.avatar.faceOptions ?? 0) + 1}.webp?v=2`)}
-                alt=""
-                draggable={false}
-                className="absolute inset-0 w-full h-full object-contain"
-                style={{
-                  zIndex: 10,
-                  transform: `translate(${FACE_OFFSETS[(baseUser.avatar.faceOptions ?? 0) + 1]?.x || 0}%, ${FACE_OFFSETS[(baseUser.avatar.faceOptions ?? 0) + 1]?.y || 0}%)`
-                }}
+              <AvatarFace
+                avatar={baseUser.avatar}
+                className="absolute inset-0 w-full h-full"
+                style={{ zIndex: 10 }}
               />
             </>
           )}
         </button>
-        <p className="mb-6 text-xs font-medium text-[#5b4636]">
+        <p className="mb-3 text-xs font-medium text-[#5b4636]">
           {editando ? t("profile.editing") : t("profile.tapToEdit")}
         </p>
+        <button
+          type="button"
+          onClick={() => navigate("/create-avatar", { state: { volverA: "/perfil" } })}
+          className="mb-6 rounded-full px-4 py-1 text-[10px] font-bold uppercase tracking-widest text-white shadow-lg transition-transform active:scale-95"
+          style={{ backgroundColor: "rgba(72, 39, 34, 1)" }}
+        >
+          {t("editAvatar")}
+        </button>
 
         {/* Formulario */}
         <div className="w-full">

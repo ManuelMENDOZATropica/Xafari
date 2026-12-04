@@ -36,6 +36,16 @@ const CATEGORIES = [
   { test: /^\/arbol\//, category: "Árbol" },
   { test: /^\/insigniasXtop\//, category: "Insignias (Xperiencias)" },
   { test: /^\/insigniasChecklist\//, category: "Insignias (Checklist)" },
+  {
+    test: /^\/avatares\/capas\//,
+    category: "Avatares / capas",
+    note: `${LIENZO} Capas de cada cara (cara-base, rasgos, cabello, accesorios, pañoleta, sombrero) en el mismo lienzo de 750×900 que cara-N.webp: encimadas deben dar la cara completa.`,
+  },
+  {
+    test: /^\/avatares\/expresiones\//,
+    category: "Avatares / capas",
+    note: `${LIENZO} Expresiones en lienzo de 750×750; el editor las coloca sobre la zona de rasgos.`,
+  },
   { test: /^\/avatares\/cara-/, category: "Avatares y caras", note: `${LIENZO} Las caras van alineadas en un lienzo de 750×900 (pañoleta en x=375, y=602).` },
   { test: /^\/avatares\//, category: "Avatares y caras", note: LIENZO },
   { test: /^\/maya\//, category: "Guacamaya" },

@@ -1,4 +1,5 @@
 const { body } = require("express-validator");
+const { normalizeAvatar } = require("./avatar.validation");
 
 const PASSWORD_MIN = 8;
 
@@ -8,7 +9,11 @@ const profileFields = [
   body("pronouns").optional({ values: "null" }).isString().isLength({ max: 50 }),
   body("reservationNumber").optional({ values: "null" }).isString().trim().isLength({ max: 50 }),
   body("birthdate").optional({ values: "null" }).isISO8601({ strict: true }).withMessage("Birthdate must be a valid ISO 8601 date").toDate(),
-  body("avatar").optional({ values: "null" }).isObject().withMessage("Avatar must be an object"),
+  body("avatar")
+    .optional({ values: "null" })
+    .custom((v) => normalizeAvatar(v) && true)
+    .bail()
+    .customSanitizer((v) => normalizeAvatar(v)),
 ];
 
 exports.PASSWORD_MIN = PASSWORD_MIN;

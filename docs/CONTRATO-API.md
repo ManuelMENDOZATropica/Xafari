@@ -19,6 +19,7 @@ Backend y frontend deben cumplir esto. Si algo no cuadra, se ajusta AQUÍ primer
 - Rutas con `:userId` o `/users/:id` de usuario: si no coincide con el token → `403`.
 - `GET /users/:id` (solo el propio; un `admin` puede ver cualquiera) y `GET /user` (alias del propio). `DELETE /user` borra la cuenta propia. La respuesta nunca incluye `password`, `tokenVersion` ni `role` de otros.
 - `PUT /user` (perfil propio; `PUT /users/:id` igual con chequeo de dueño): solo `name`, `lastname`, `pronouns`, `avatar`, `birthdate`, `reservationNumber`. Cualquier otro campo (`email`, `password`, `casa`, `role`…) se IGNORA en silencio (no da 400), así el front puede mandar el objeto `user` completo. Responde `{user}` con el usuario completo.
+- `avatar` (en `PUT /user` y en el registro): `{bodyOptions: 0|1, faceOptions: 0..22, partes?: {piel, rasgos, cabello: 1..23, accesorios: null|4|20, sombrero: true|false|1..23, expresion?: null|1..14}}`. Cada parte es el número de cara de donde sale esa capa (`/avatares/capas/cara-N/`); `sombrero: true` = el sombrero recortado para el cabello elegido. Sin `partes` el front lo deriva de `faceOptions` (avatares viejos, se ven igual). Se guardan solo esas claves (las demás se descartan); un valor fuera de rango o de otro tipo → `400`. `accesorios` y `sombrero` omitidos = `null` y `true`.
 - `PUT /user/password` `{currentPassword, newPassword}` (newPassword ≥ 8). Hashea, sube tokenVersion y devuelve un token nuevo `{token}`.
 
 ## 3. Roles

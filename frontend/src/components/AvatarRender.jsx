@@ -1,7 +1,10 @@
 import { useContext } from "react";
 import XafariContext from "./XafariContext";
-import { getFaceStyle } from "@/data/avatar";
+import AvatarFace from "./AvatarFace";
+import { getFaceStyle, resolverPartes } from "@/data/avatar";
 import { asset } from "@/lib/assets";
+
+const BODY_OPTIONS = ["/avatares/cuerpoNino.webp", "/avatares/cuerpoAdulto.webp"];
 
 export default function AvatarRender({ avatarData: avatarFromProps, className = "" }) {
   const { user } = useContext(XafariContext);
@@ -9,29 +12,23 @@ export default function AvatarRender({ avatarData: avatarFromProps, className = 
 
   if (!avatarData) return null;
 
-  const bodyOptions = ["/avatares/cuerpoNino.webp", "/avatares/cuerpoAdulto.webp"];
-  const faceOptions = Array.from({ length: 23 }, (_, i) => `/avatares/cara-${i + 1}.webp?v=2`);
-
   const bodyIdx = avatarData.bodyOptions === 0 ? 0 : 1;
   const isChild = bodyIdx === 0;
+  const partes = resolverPartes(avatarData);
 
   return (
     <div className={`relative w-[33px] h-[60px] ${className}`}>
       <img
-        src={asset(bodyOptions[bodyIdx])}
+        src={asset(BODY_OPTIONS[bodyIdx])}
         alt="body"
         className={`absolute w-full h-full object-contain ${isChild ? "scale-[0.85] translate-y-[5%]" : "scale-100"
           }`}
       />
       <div
         className="absolute w-full h-full"
-        style={getFaceStyle(avatarData.faceOptions || 0, isChild)}
+        style={getFaceStyle(partes.piel - 1, isChild)}
       >
-        <img
-          src={asset(faceOptions[avatarData.faceOptions || 0])}
-          alt="face"
-          className="w-full h-full object-contain"
-        />
+        <AvatarFace partes={partes} className="w-full h-full" />
       </div>
     </div>
   );

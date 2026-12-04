@@ -117,10 +117,10 @@ describe("Perfil y contraseña", () => {
     const res = await request(app)
       .put("/user")
       .set(auth(token))
-      .send({ ...user, name: "Nuevo", email: "hack@test.com", password: "hackhack1", casa: "Casa Luna", role: "admin", avatar: { bodyOptions: 3 } });
+      .send({ ...user, name: "Nuevo", email: "hack@test.com", password: "hackhack1", casa: "Casa Luna", role: "admin", avatar: { bodyOptions: 1 } });
     expect(res.status).toBe(200);
     expect(res.body.user.name).toBe("Nuevo");
-    expect(res.body.user.avatar).toEqual({ bodyOptions: 3 });
+    expect(res.body.user.avatar).toEqual({ bodyOptions: 1 });
     expect(res.body.user.email).toBe(user.email);
     expect(res.body.user.casa).toBe("Casa Sol");
     expect(res.body.user.role).toBe("user");

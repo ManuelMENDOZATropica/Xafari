@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import XafariContext from "./XafariContext";
-import { FACE_OFFSETS } from "@/data/avatar";
+import AvatarFace from "./AvatarFace";
 import { asset } from "@/lib/assets";
 
 // ─── Idiomas ──────────────────────────────────────────────────────────────────
@@ -161,14 +161,10 @@ export default function ModalAjustes({ onClose }) {
               {/* Cara del avatar encima */}
               {user?.avatar && (
                 <>
-                  <img
-                    src={asset(`/avatares/cara-${(user.avatar.faceOptions ?? 0) + 1}.webp?v=2`)}
-                    alt=""
-                    className="absolute inset-0 w-full h-full object-contain"
-                    style={{
-                      zIndex: 10,
-                      transform: `translate(${FACE_OFFSETS[(user.avatar.faceOptions ?? 0) + 1]?.x || 0}%, ${FACE_OFFSETS[(user.avatar.faceOptions ?? 0) + 1]?.y || 0}%)`
-                    }}
+                  <AvatarFace
+                    avatar={user.avatar}
+                    className="absolute inset-0 w-full h-full"
+                    style={{ zIndex: 10 }}
                   />
                 </>
               )}
