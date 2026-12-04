@@ -11,6 +11,14 @@ import { takeReturnTo } from "@/lib/returnTo";
 import XafariContext from "@/components/XafariContext";
 import { asset } from "@/lib/assets";
 
+// Texto del tutorial según la dinámica de Guardianes activa (CONTRATO-API §10).
+function claveTutorialXecretos(guardianes) {
+  if (guardianes?.modo === "curva") {
+    return guardianes.requiereXecreto ? "tutorial.xecretosTextoCurvaXecreto" : "tutorial.xecretosTextoCurva";
+  }
+  return guardianes?.modo === "puntos" ? "tutorial.xecretosTextoPuntos" : "tutorial.xecretosTexto";
+}
+
 export default function TutorialArbol() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -521,7 +529,7 @@ export default function TutorialArbol() {
                   margin: 0,
                   marginBottom: "16px",
                 }}>
-                  {t(guardianes?.modo === "puntos" ? "tutorial.xecretosTextoPuntos" : "tutorial.xecretosTexto")}
+                  {t(claveTutorialXecretos(guardianes))}
                 </p>
                 <p style={{
                   color: "#F7F3EA",

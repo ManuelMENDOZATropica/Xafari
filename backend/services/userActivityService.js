@@ -62,6 +62,17 @@ exports.complete = async (userId, { activityId, code, answer }) => {
         throw err;
       }
     }
+    // Modo "curva" con requiereXecreto: el Xecreto solo se registra al llegar a su umbral.
+    // Sin requiereXecreto el Xecreto se registra normal (colección) y no despierta nada.
+    if (activity.type === "Xecreto" && guardianesCfg.modo() === "curva" && guardianesCfg.requiereXecreto()) {
+      const st = await guardianService.estadoDeUsuario(userId, { transaction, modo: "curva" });
+      const g = st.guardianes.find((x) => x.activityId === activity.id);
+      if (g && g.estado === "petrificado") {
+        const err = new ResourceConflictError("guardian_dormido");
+        err.extra = { faltan: Math.max(0, g.umbral - st.puntos), faltanPropios: 0 };
+        throw err;
+      }
+    }
 
     const now = new Date();
     const correctAnswer = activity.xperiencium && activity.xperiencium.correctAnswer;

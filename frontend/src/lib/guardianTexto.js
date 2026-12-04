@@ -21,9 +21,18 @@ export function imagenGuardian(key) {
   return path ? asset(path) : null;
 }
 
-/** Línea corta del Trophy Board para un Guardián. */
-export function textoSugerencia(t, g) {
+/**
+ * Línea corta del Trophy Board para un Guardián.
+ * @param {object} [estado]  Respuesta completa de GET /user/guardianes (para el modo curva).
+ */
+export function textoSugerencia(t, g, estado = null) {
   if (!g || g.estado === "despierto") return t("guardianesBoard.yaDespierto");
+  if (estado?.modo === "curva") {
+    if (g.estado === "agrietado") return t("guardianesBoard.pistaXecreto");
+    // Sin tablas: solo se marca cuál es el siguiente en despertar.
+    const siguiente = estado.guardianes?.find((x) => x.estado === "petrificado");
+    return t(siguiente?.key === g.key ? "guardianesBoard.siguiente" : "guardianesBoard.sigueExplorando");
+  }
   const s = g.sugerencia;
   if (!s || s.tipo === "xecreto") return t("guardianesBoard.pistaXecreto");
   if (s.tipo === "casa") {
@@ -46,4 +55,22 @@ export function textoDormido(t, info = {}, guardian = null) {
   else if (propios > 0) body = t("guardianDormido.casa", { count: propios, casa });
   else body = t("guardianDormido.puntos", { count: faltan });
   return `${body} ${t("guardianDormido.hint")}`;
+}
+
+/**
+ * Encabezado del Trophy Board. Modo curva (presentación del cliente):
+ * "8 de 10 Guardianes encontrados" + "39 puntos para despertar al siguiente Guardián".
+ * @returns {{titulo:string, detalle:string|null}}
+ */
+export function textoProgreso(t, estado) {
+  if (!estado) return { titulo: "", detalle: null };
+  const { despiertos, total } = estado;
+  if (estado.modo !== "curva") {
+    return { titulo: t("guardianesBoard.despiertos", { count: despiertos, total }), detalle: null };
+  }
+  const titulo = t("guardianesBoard.encontrados", { count: despiertos, total });
+  if (estado.siguienteUmbral === null || estado.siguienteUmbral === undefined) {
+    return { titulo, detalle: despiertos >= total ? t("guardianesBoard.todosDespiertos") : null };
+  }
+  return { titulo, detalle: t("guardianesBoard.faltanSiguiente", { count: estado.faltanParaSiguiente ?? 0 }) };
 }

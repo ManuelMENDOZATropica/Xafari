@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import XafariContext from "@/components/XafariContext";
 import CloseIcon from "@/components/CloseIcon";
 import { GUARDIANES } from "@/data/guardianes";
-import { imagenGuardian, nombreCasa, textoSugerencia } from "@/lib/guardianTexto";
+import { imagenGuardian, nombreCasa, textoProgreso, textoSugerencia } from "@/lib/guardianTexto";
 import { asset } from "@/lib/assets";
 
 // Textura de piedra (ruido) para el Guardián petrificado/agrietado.
@@ -76,7 +76,7 @@ function Grietas() {
   );
 }
 
-function TarjetaGuardian({ g, t }) {
+function TarjetaGuardian({ g, t, estado }) {
   const info = GUARDIANES[g.key] || { guardian: g.nombre };
   const src = imagenGuardian(g.key);
   const est = ESTILOS[g.estado] || ESTILOS.petrificado;
@@ -143,13 +143,13 @@ function TarjetaGuardian({ g, t }) {
         {t(`guardianesBoard.estado.${g.estado}`)}
       </span>
       <p className="mt-1.5 text-xs font-semibold leading-snug" style={{ color: "#3D1A00" }}>
-        {textoSugerencia(t, g)}
+        {textoSugerencia(t, g, estado)}
       </p>
     </li>
   );
 }
 
-/** Trophy Board: los 10 Guardianes y qué le falta a cada uno (CONTRATO-API §10). */
+/** Trophy Board: los 10 Guardianes y qué le falta a cada uno (CONTRATO-API §10; modos xecreto|puntos|curva). */
 export default function GuardianesBoard({ onClose }) {
   const { t } = useTranslation();
   const { guardianes, refreshGuardianes } = useContext(XafariContext);
@@ -166,16 +166,18 @@ export default function GuardianesBoard({ onClose }) {
   }, []);
 
   const lista = guardianes?.guardianes || [];
+  const progreso = guardianes ? textoProgreso(t, guardianes) : null;
 
   return (
     <div className="flex h-full w-full flex-col font-apercu">
       <div className="flex flex-shrink-0 items-start justify-between gap-3 px-4 pb-2 pt-4">
         <div>
           <h2 className="text-lg font-bold leading-tight text-[#F7F3EA]">{t("guardianesBoard.title")}</h2>
-          {guardianes && (
-            <p className="text-sm text-[#F2E8DA]" aria-live="polite">
-              {t("guardianesBoard.despiertos", { count: guardianes.despiertos, total: guardianes.total })}
-            </p>
+          {progreso && (
+            <div aria-live="polite">
+              <p className="text-sm text-[#F2E8DA]">{progreso.titulo}</p>
+              {progreso.detalle && <p className="text-xs font-semibold text-[#C9DCB5]">{progreso.detalle}</p>}
+            </div>
           )}
         </div>
         {onClose && (
@@ -207,7 +209,7 @@ export default function GuardianesBoard({ onClose }) {
         {lista.length > 0 && (
           <ul className="grid grid-cols-2 gap-3">
             {lista.map((g) => (
-              <TarjetaGuardian key={g.key} g={g} t={t} />
+              <TarjetaGuardian key={g.key} g={g} t={t} estado={guardianes} />
             ))}
           </ul>
         )}

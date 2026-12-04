@@ -221,7 +221,8 @@ components:
         casa: { type: string, nullable: true, example: Casa Fuego }
         elemento: { type: string, nullable: true, example: Fuego }
         activityId: { type: string, format: uuid, nullable: true, description: "Id de su Xecreto" }
-        estado: { type: string, enum: [petrificado, agrietado, despierto], description: "agrietado solo en modo puntos" }
+        estado: { type: string, enum: [petrificado, agrietado, despierto], description: "agrietado solo en modo puntos o curva con requiereXecreto" }
+        umbral: { type: integer, description: "Solo modo curva: puntos acumulados con los que despierta" }
         puntos: { type: integer, nullable: true, description: "null en modo xecreto" }
         propios: { type: integer, nullable: true }
         minimoPropios: { type: integer, nullable: true, description: "min(MIN_PROPIOS, lo que su casa puede dar)" }
@@ -239,9 +240,13 @@ components:
     GuardianesResponse:
       type: object
       properties:
-        modo: { type: string, enum: [xecreto, puntos] }
+        modo: { type: string, enum: [xecreto, puntos, curva] }
         despiertos: { type: integer }
         total: { type: integer, example: 10 }
+        puntos: { type: integer, description: "Solo modo curva: puntos acumulados" }
+        siguienteUmbral: { type: integer, nullable: true, description: "Solo modo curva: null si ya despertaron todos" }
+        faltanParaSiguiente: { type: integer, description: "Solo modo curva: puntos para despertar al siguiente Guardián (0 al final)" }
+        requiereXecreto: { type: boolean, description: "Solo modo curva" }
         guardianes: { type: array, items: { $ref: "#/components/schemas/Guardian" } }
 
 paths:
@@ -341,7 +346,9 @@ paths:
       summary: Estado de los 10 Guardianes del usuario del token (Trophy Board)
       description: |
         Modo según GUARDIANES_MODO (xecreto por defecto). En modo xecreto: petrificado|despierto y campos
-        de puntos en null. En modo puntos: reparto de puntos (CONTRATO-API §10).
+        de puntos en null. En modo puntos: reparto de puntos. En modo curva (acordado con el cliente):
+        progreso global por puntos acumulados; cada Guardián trae {key, nombre, estado, umbral, casa,
+        elemento, activityId} sin campos de reparto (CONTRATO-API §10).
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/GuardianesResponse" } } } }
         "401": { $ref: "#/components/responses/Error" }
@@ -391,7 +398,7 @@ paths:
         "400": { $ref: "#/components/responses/Error" }
         "403": { description: "invalid_code", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "404": { $ref: "#/components/responses/Error" }
-        "409": { description: "guardian_dormido (solo modo puntos, Xecreto de un Guardián petrificado). Body {error, faltan, faltanPropios}. No se registra; el QR sigue valiendo.", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "409": { description: "guardian_dormido (modo puntos, o modo curva con GUARDIANES_REQUIERE_XECRETO=true; Xecreto de un Guardián petrificado; en curva faltanPropios=0). Body {error, faltan, faltanPropios}. No se registra; el QR sigue valiendo.", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "429": { description: "cooldown", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
   /user-activities/{activityId}:
     get:

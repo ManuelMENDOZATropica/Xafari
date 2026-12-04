@@ -194,3 +194,183 @@ describe("Guardianes en modo xecreto (default)", () => {
     expect(res.body.guardianes.every((g) => g.estado !== "agrietado")).toBe(true);
   });
 });
+
+// ── Curva del cliente (GUARDIANES_MODO=curva) ─────────────────────────────
+const { estadoCurva } = require("../services/guardianService");
+const guardianesCfg = require("../config/guardianes");
+
+describe("estadoCurva (función pura)", () => {
+  const G = guardianesCfg.GUARDIANES;
+  const U = guardianesCfg.CURVA.umbrales;
+  const curva = (puntos, extra = {}) => estadoCurva({ puntos, guardianes: G, umbrales: U, ...extra });
+
+  it("umbrales exactos: 4→0, 5→1, 209→9, 210→10", () => {
+    expect(U).toEqual([5, 12, 22, 35, 52, 72, 96, 126, 165, 210]);
+    expect(curva(0)).toMatchObject({ despiertos: 0, siguienteUmbral: 5, faltanParaSiguiente: 5 });
+    expect(curva(4)).toMatchObject({ despiertos: 0, siguienteUmbral: 5, faltanParaSiguiente: 1 });
+    expect(curva(5)).toMatchObject({ despiertos: 1, siguienteUmbral: 12, faltanParaSiguiente: 7 });
+    expect(curva(126)).toMatchObject({ despiertos: 8, siguienteUmbral: 165, faltanParaSiguiente: 39 });
+    expect(curva(209)).toMatchObject({ despiertos: 9, siguienteUmbral: 210, faltanParaSiguiente: 1 });
+    expect(curva(210)).toMatchObject({ despiertos: 10, siguienteUmbral: null, faltanParaSiguiente: 0 });
+    expect(curva(500).despiertos).toBe(10);
+    const r = curva(12);
+    expect(r.guardianes.map((g) => g.estado).slice(0, 3)).toEqual(["despierto", "despierto", "petrificado"]);
+    expect(r.guardianes[0]).toEqual({ key: "xecreto1", nombre: "Mono", estado: "despierto", umbral: 5 });
+  });
+
+  it("requiereXecreto: al llegar al umbral queda agrietado; escanear lo despierta", () => {
+    const r = curva(13, { requiereXecreto: true, escaneados: new Set(["xecreto1"]) });
+    expect(r.guardianes.map((g) => g.estado).slice(0, 3)).toEqual(["despierto", "agrietado", "petrificado"]);
+    expect(r.despiertos).toBe(1);
+  });
+
+  it("sin requiereXecreto el Xecreto escaneado no despierta nada", () => {
+    expect(curva(0, { escaneados: new Set(["xecreto1", "xecreto2"]) }).despiertos).toBe(0);
+  });
+});
+
+describe("Config de la curva por env", () => {
+  const vars = ["GUARDIANES_UMBRALES", "GUARDIANES_PUNTOS", "GUARDIANES_ORDEN", "GUARDIANES_REQUIERE_XECRETO"];
+  const prev = Object.fromEntries(vars.map((v) => [v, process.env[v]]));
+  let warn;
+  beforeEach(() => {
+    warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+  });
+  afterEach(() => {
+    warn.mockRestore();
+    for (const v of vars) {
+      if (prev[v] === undefined) delete process.env[v];
+      else process.env[v] = prev[v];
+    }
+  });
+
+  it("umbrales por lista o JSON; inválidos → default", () => {
+    process.env.GUARDIANES_UMBRALES = "1,2,3,4,5,6,7,8,9,10";
+    expect(guardianesCfg.umbrales()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    process.env.GUARDIANES_UMBRALES = "[2,4,6,8,10,12,14,16,18,20]";
+    expect(guardianesCfg.umbrales()[9]).toBe(20);
+    process.env.GUARDIANES_UMBRALES = "5,4,22,35,52,72,96,126,165,210"; // no creciente
+    expect(guardianesCfg.umbrales()).toEqual(guardianesCfg.CURVA.umbrales);
+    process.env.GUARDIANES_UMBRALES = "5,12"; // largo
+    expect(guardianesCfg.umbrales()).toEqual(guardianesCfg.CURVA.umbrales);
+  });
+
+  it("puntos por categoría (JSON o pares); Xecreto/Especial siempre 0", () => {
+    process.env.GUARDIANES_PUNTOS = '{"Hospedaje":5,"xp farming":2,"Especial":4}';
+    expect(guardianesCfg.puntosPorCategoria()).toMatchObject({ Hospedaje: 5, Farming: 2, Especial: 0, Xecreto: 0, Xperiencia: 2 });
+    process.env.GUARDIANES_PUNTOS = "Restaurante:3";
+    expect(guardianesCfg.puntosDe({ type: "Event", category: null, points: null })).toBe(3);
+    process.env.GUARDIANES_PUNTOS = "Spa:3";
+    expect(guardianesCfg.puntosPorCategoria().Restaurante).toBe(2);
+  });
+
+  it("orden y requiereXecreto", () => {
+    process.env.GUARDIANES_ORDEN = "xecreto10,xecreto9,xecreto8,xecreto7,xecreto6,xecreto5,xecreto4,xecreto3,xecreto2,xecreto1";
+    expect(guardianesCfg.ordenCurva()[0].key).toBe("xecreto10");
+    process.env.GUARDIANES_ORDEN = "xecreto1,xecreto1";
+    expect(guardianesCfg.ordenCurva()[0].key).toBe("xecreto1");
+    expect(guardianesCfg.requiereXecreto()).toBe(false);
+    process.env.GUARDIANES_REQUIERE_XECRETO = "true";
+    expect(guardianesCfg.requiereXecreto()).toBe(true);
+  });
+});
+
+describe("Guardianes con la curva (GUARDIANES_MODO=curva)", () => {
+  const vars = ["GUARDIANES_MODO", "GUARDIANES_REQUIERE_XECRETO"];
+  const prev = Object.fromEntries(vars.map((v) => [v, process.env[v]]));
+  let n = 0;
+  beforeEach(async () => {
+    process.env.GUARDIANES_MODO = "curva";
+    delete process.env.GUARDIANES_REQUIERE_XECRETO;
+    await seed();
+  });
+  afterEach(() => {
+    for (const v of vars) {
+      if (prev[v] === undefined) delete process.env[v];
+      else process.env[v] = prev[v];
+    }
+  });
+
+  // Crea y completa actividades que suman `total` puntos (de a 10 como máximo).
+  const darPuntos = async (userId, total, extra = {}) => {
+    let resta = total;
+    while (resta > 0) {
+      const p = Math.min(10, resta);
+      n += 1;
+      // eslint-disable-next-line no-await-in-loop
+      const a = await Activity.create({ name: `curva-${n}`, description: `curva-${n}`, location: "x", type: "Xperiencia", points: p, ...extra });
+      // eslint-disable-next-line no-await-in-loop
+      await UserActivity.create({ userId, activityId: a.id, startedAt: new Date(), completedAt: new Date() });
+      resta -= p;
+    }
+  };
+  const crear = async (userId, attrs) => {
+    n += 1;
+    const a = await Activity.create({ name: `curva-${n}`, description: `curva-${n}`, location: "x", ...attrs });
+    await UserActivity.create({ userId, activityId: a.id, startedAt: new Date(), completedAt: new Date() });
+  };
+  const estado = async (token) => (await request(app).get("/user/guardianes").set(auth(token))).body;
+
+  it("forma de la respuesta y umbrales: 4 → 0, 5 → 1, 209 → 9, 210 → 10", async () => {
+    const me = await createUser({ casa: null });
+    await darPuntos(me.user.id, 4);
+    let st = await estado(me.token);
+    expect(st).toMatchObject({ modo: "curva", despiertos: 0, total: 10, puntos: 4, siguienteUmbral: 5, faltanParaSiguiente: 1 });
+    expect(st.guardianes).toHaveLength(10);
+    expect(Object.keys(st.guardianes[0])).toEqual(expect.arrayContaining(["key", "nombre", "estado", "umbral"]));
+    expect(st.guardianes[0]).not.toHaveProperty("propios");
+
+    await darPuntos(me.user.id, 1);
+    st = await estado(me.token);
+    expect(st).toMatchObject({ despiertos: 1, puntos: 5, siguienteUmbral: 12 });
+    expect(st.guardianes[0]).toMatchObject({ key: "xecreto1", estado: "despierto", umbral: 5 });
+
+    await darPuntos(me.user.id, 204);
+    expect(await estado(me.token)).toMatchObject({ despiertos: 9, puntos: 209, faltanParaSiguiente: 1 });
+    await darPuntos(me.user.id, 1);
+    expect(await estado(me.token)).toMatchObject({ despiertos: 10, puntos: 210, siguienteUmbral: null, faltanParaSiguiente: 0 });
+  });
+
+  it("pesos: Xperiencia/Restaurante/Xelfie 2, Farming 1, Hospedaje 3; Especial y Xecreto no suman", async () => {
+    const me = await createUser({ casa: "Casa Sol" });
+    expect((await estado(me.token)).puntos).toBe(3); // hospedaje
+    await completar(me.user.id, ["kayak", "ceviche", "Puente 1"]); // 2+2+2
+    await crear(me.user.id, { type: "Event", category: "Farming" }); // 1
+    await crear(me.user.id, { type: "Event", category: "Especial", points: 9 }); // 0
+    await crear(me.user.id, { type: "Xperiencia", category: "Parque/Tour" }); // 2
+    const x1 = await byName("xecreto1");
+    const ok = await request(app).post("/user-activities").set(auth(me.token)).send({ activityId: x1.id, code: activityCode(x1.id) });
+    expect(ok.status).toBe(201); // se registra (colección) aunque no haya umbral
+    const st = await estado(me.token);
+    expect(st.puntos).toBe(3 + 6 + 1 + 2);
+    expect(st.despiertos).toBe(2); // 12 ≥ 5 y ≥ 12
+  });
+
+  it("sin casa no hay hospedaje", async () => {
+    const me = await createUser({ casa: null });
+    expect((await estado(me.token)).puntos).toBe(0);
+  });
+
+  it("requiereXecreto=true: agrietado al umbral, 409 antes, 201 después", async () => {
+    process.env.GUARDIANES_REQUIERE_XECRETO = "true";
+    const me = await createUser({ casa: null });
+    const x1 = await byName("xecreto1");
+    const code = activityCode(x1.id);
+    await darPuntos(me.user.id, 3);
+    const dormido = await request(app).post("/user-activities").set(auth(me.token)).send({ activityId: x1.id, code });
+    expect(dormido.status).toBe(409);
+    expect(dormido.body).toEqual({ error: "guardian_dormido", faltan: 2, faltanPropios: 0 });
+    expect(await UserActivity.count({ where: { userId: me.user.id, activityId: x1.id } })).toBe(0);
+
+    await darPuntos(me.user.id, 2);
+    let st = await estado(me.token);
+    expect(st).toMatchObject({ despiertos: 0, requiereXecreto: true });
+    expect(st.guardianes[0].estado).toBe("agrietado");
+
+    const ok = await request(app).post("/user-activities").set(auth(me.token)).send({ activityId: x1.id, code });
+    expect(ok.status).toBe(201);
+    st = await estado(me.token);
+    expect(st.despiertos).toBe(1);
+    expect(st.guardianes[0].estado).toBe("despierto");
+  });
+});

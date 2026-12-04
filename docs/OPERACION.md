@@ -35,7 +35,11 @@ Plantilla completa y comentada: [`backend/.env.example`](../backend/.env.example
 | `BLOB_READ_WRITE_TOKEN` | para /admin | Vercel Blob (lo crea Vercel al conectar el almacén) |
 | `STORAGE_DRIVER` | no en Vercel | En Vercel se deja sin definir (usa Blob por el token). En AWS: `s3` con `S3_BUCKET`, `S3_REGION`, `ASSETS_PUBLIC_BASE_URL` |
 | `DB_POOL_MAX` | recomendada | `3` en Vercel (funciones serverless) |
-| `GUARDIANES_MODO` | no | `xecreto` (producción hoy) o `puntos` |
+| `GUARDIANES_MODO` | no | `curva` = **modo acordado con el cliente** (activar cuando se decida). `xecreto` = default del código y producción hoy. `puntos` = contrapropuesta. |
+| `GUARDIANES_UMBRALES` | no (curva) | umbrales acumulados de los 10 Guardianes, p. ej. `5,12,22,35,52,72,96,126,165,210` (default) |
+| `GUARDIANES_PUNTOS` | no (curva) | puntos por categoría, p. ej. `{"Hospedaje":3,"Farming":1}` (se mezcla con los defaults 3/2/1) |
+| `GUARDIANES_ORDEN` | no (curva) | orden de despertar, `xecreto1,…,xecreto10` (default) |
+| `GUARDIANES_REQUIERE_XECRETO` | no (curva) | `false` (default): despierta al llegar al umbral. `true`: queda agrietado y despierta al escanear su Xecreto |
 
 Sin `JWT_SECRET`, `QR_SECRET` o `DATABASE_URL` el servidor no arranca en producción (a propósito).
 
@@ -97,7 +101,8 @@ Las migraciones son hacia adelante; si un cambio de esquema sale mal, restaura l
 | Dar o quitar administrador | Desde `/admin → Administradores`. El primero: `npm run make-admin -- correo` (`--quitar` para revertir) con `DATABASE_URL` de esa base. La persona debe estar registrada. Nunca se puede quedar la app sin admins. En AWS: tarea de ECS con `"command":["node","scripts/make-admin.js","correo"]`. |
 | Editar textos, imágenes, sonidos, actividades | `/admin`. Llega a los usuarios en ~30 s. Todo queda en Historial y se puede revertir. |
 | Generar los QR de Xecretos para imprimir | `QR_SECRET=… PUBLIC_APP_URL=… DATABASE_URL=… npm run generate-qrs -- --out <carpeta>` (usar los valores de **ese** ambiente; necesita `npm install` completo, no va en la imagen Docker). No publicar los PNG: con ellos se puede desbloquear sin ir al hotel. |
-| Cambiar el modo de Guardianes | Variable `GUARDIANES_MODO` (`xecreto` / `puntos`) en el backend y volver a publicar. Ver CONTRATO-API §10. |
+| Cambiar el modo de Guardianes | Variable `GUARDIANES_MODO` (`xecreto` / `puntos` / `curva`) en el backend y volver a publicar. Ver CONTRATO-API §10. |
+| Ajustar la curva (umbrales, puntos, orden, Xecreto obligatorio) | Variables `GUARDIANES_UMBRALES`, `GUARDIANES_PUNTOS`, `GUARDIANES_ORDEN`, `GUARDIANES_REQUIERE_XECRETO` en el backend y volver a publicar (redeploy de variables, sin cambiar código). Un valor inválido se ignora y queda el default (aviso en logs). |
 | Cargar el inventario de experiencias | `/admin → Actividades` (casa, categoría y puntos por actividad). |
 | Reemplazar un asset en el código | Si cambia una imagen con el **mismo nombre**, sube la versión en la URL (p. ej. `?v=3`) porque los navegadores la guardan 30 días. Las subidas desde /admin no tienen este problema. |
 | Optimizar imágenes nuevas | `cd frontend && npm run optimize-images` y `npm run check-assets` (rutas rotas). |

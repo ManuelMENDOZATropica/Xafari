@@ -6,7 +6,7 @@ Estado al 4 de diciembre de 2026. Este documento dice qué servicios usa Xafari,
 
 - App: https://xafari-v2.vercel.app (versión `v2.1.0` del frontend).
 - API: https://xafari-v2-api.vercel.app (incluye la validación del avatar por partes; es compatible con el frontend `v2.1.0`).
-- Funciones activas: registro con consentimiento parental para menores, avatar (cara completa), Árbol de la Vida (solo y familia), Xperiencias, Xelfies, checklist, Xecretos con QR firmados (`GUARDIANES_MODO=xecreto`), familia con invitaciones, podio, mapa, ajustes y panel `/admin`.
+- Funciones activas: registro con consentimiento parental para menores, avatar (cara completa), Árbol de la Vida (solo y familia), Xperiencias, Xelfies, checklist, Xecretos con QR firmados (`GUARDIANES_MODO=xecreto` hoy; el modo acordado con el cliente es `GUARDIANES_MODO=curva`, CONTRATO-API §10), familia con invitaciones, podio, mapa, ajustes y panel `/admin`.
 - Solo en staging (no en producción): Guardianes por puntos (Trophy Board) y editor de avatar por partes. Esperan aprobación y material del cliente.
 
 ## 2. Servicios y cuentas
@@ -129,7 +129,11 @@ Para Graviton (más barato) usa `--platform linux/arm64` y `runtimePlatform.cpuA
 | `TRUST_PROXY` | no | no | `1` | Saltos de proxy delante de la app: ALB = 1 (default). Si se pone CloudFront o WAF con proxy delante del ALB: `2`. Afecta los rate limits por IP. |
 | `DB_SSL_CA` | recomendada | no | `/app/certs/rds-global-bundle.pem` | Verifica el certificado de RDS. Sin ella cifra pero no verifica. `DB_SSL=false` solo para Postgres local. |
 | `DB_POOL_MAX` | no | no | `10` | Conexiones por task (mínimo 2). Cuida que `DB_POOL_MAX × máximo de tasks + 5` quepa en `max_connections` de la base. |
-| `GUARDIANES_MODO` | no | no | `xecreto` | `xecreto` (producción hoy) o `puntos`. |
+| `GUARDIANES_MODO` | no | no | `curva` (acordado) | `curva` = dinámica acordada con el cliente (progreso global por puntos). `xecreto` = default del código y producción hoy (escanear el QR). `puntos` = contrapropuesta. |
+| `GUARDIANES_UMBRALES` | no | no | `5,12,22,35,52,72,96,126,165,210` | Solo `curva`. 10 umbrales acumulados crecientes (también JSON `[5,12,…]`). |
+| `GUARDIANES_PUNTOS` | no | no | sin definir | Solo `curva`/`puntos`. Puntos por categoría, JSON `{"Hospedaje":3,"Farming":1}` o `Hospedaje:3,Farming:1`; se mezcla con 3/2/1. Xecreto y Especial siempre 0. |
+| `GUARDIANES_ORDEN` | no | no | sin definir | Solo `curva`. Orden de despertar (`xecreto1,…,xecreto10`, cada uno una vez). |
+| `GUARDIANES_REQUIERE_XECRETO` | no | no | `false` | Solo `curva`. `true`: al llegar al umbral el Guardián queda agrietado y despierta al escanear su Xecreto. |
 | `STORAGE_DRIVER` | sí en AWS | no | `s3` | `s3` \| `vercel-blob` \| `local`. Sin definir: Vercel Blob si hay token, disco si no (en producción, disco = 503). |
 | `S3_BUCKET` | con `s3` | no | `xafari-assets` | Bucket de las subidas de `/admin`. |
 | `S3_REGION` | con `s3` | no | `us-east-1` | Si falta, usa `AWS_REGION` (ECS la define sola). |

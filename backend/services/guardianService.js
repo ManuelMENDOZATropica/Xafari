@@ -123,10 +123,93 @@ function asignarPuntos({ guardianes, ganados, disponibles = {}, reglas = {} }) {
 }
 
 /**
+ * Curva del cliente (función pura): progreso GLOBAL por puntos acumulados.
+ *
+ * @param {object} p
+ * @param {number} p.puntos  Puntos acumulados del usuario.
+ * @param {Array<{key, nombre}>} p.guardianes  En orden de despertar.
+ * @param {number[]} p.umbrales  Umbrales acumulados (mismo largo que guardianes).
+ * @param {Set<string>} [p.escaneados]  Keys de Guardianes cuyo Xecreto ya registró.
+ * @param {boolean} [p.requiereXecreto]  true → al llegar al umbral queda agrietado hasta escanear.
+ *
+ * Estados: sin requiereXecreto → despierto si puntos ≥ umbral, si no petrificado (el
+ * Xecreto no cuenta). Con requiereXecreto → despierto si lo escaneó (también los
+ * escaneados antes de cambiar de modo), agrietado si llegó al umbral, petrificado si no.
+ */
+function estadoCurva({ puntos, guardianes, umbrales, escaneados = new Set(), requiereXecreto = false }) {
+  const total = Math.max(0, Math.trunc(Number(puntos) || 0));
+  const lista = guardianes.map((g, i) => {
+    const umbral = umbrales[i];
+    const alcanzado = total >= umbral;
+    let estado;
+    if (!requiereXecreto) estado = alcanzado ? "despierto" : "petrificado";
+    else if (escaneados.has(g.key)) estado = "despierto";
+    else estado = alcanzado ? "agrietado" : "petrificado";
+    return { key: g.key, nombre: g.nombre, estado, umbral };
+  });
+  const siguienteUmbral = umbrales.find((u) => u > total) ?? null;
+  return {
+    modo: "curva",
+    despiertos: lista.filter((g) => g.estado === "despierto").length,
+    total: lista.length,
+    puntos: total,
+    siguienteUmbral,
+    faltanParaSiguiente: siguienteUmbral === null ? 0 : siguienteUmbral - total,
+    requiereXecreto: Boolean(requiereXecreto),
+    guardianes: lista,
+  };
+}
+
+/** Puntos acumulados (curva): actividades completadas + Hospedaje de su casa. */
+async function puntosDeUsuario(user, houses, hechosIds, transaction) {
+  let puntos = 0;
+  if (hechosIds.size) {
+    const hechas = await Activity.findAll({
+      where: { id: [...hechosIds] },
+      attributes: ["id", "type", "category", "points"],
+      transaction,
+    });
+    for (const a of hechas) puntos += cfg.puntosDe(a);
+  }
+  if (user && casaDelUsuario(user.casa, houses)) puntos += cfg.puntosPorCategoria().Hospedaje || 0;
+  return puntos;
+}
+
+async function estadoCurvaDeUsuario(userId, { transaction } = {}) {
+  const orden = cfg.ordenCurva();
+  const [user, houses, xecretos, hechos] = await Promise.all([
+    User.findByPk(userId, { attributes: ["id", "casa"], transaction }),
+    House.findAll({ attributes: ["id", "name", "element"], transaction }),
+    Activity.findAll({ where: { type: "Xecreto", name: orden.map((g) => g.key) }, attributes: ["id", "name", "houseId"], transaction }),
+    UserActivity.findAll({ where: { userId, completedAt: { [Op.ne]: null } }, attributes: ["activityId"], transaction }),
+  ]);
+  const hechosIds = new Set(hechos.map((h) => h.activityId));
+  const casaPorId = new Map(houses.map((h) => [h.id, h]));
+  const xecretoPorKey = new Map(xecretos.map((x) => [x.name, x]));
+  const escaneados = new Set(orden.filter((g) => xecretoPorKey.has(g.key) && hechosIds.has(xecretoPorKey.get(g.key).id)).map((g) => g.key));
+
+  const res = estadoCurva({
+    puntos: await puntosDeUsuario(user, houses, hechosIds, transaction),
+    guardianes: orden,
+    umbrales: cfg.umbrales(),
+    escaneados,
+    requiereXecreto: cfg.requiereXecreto(),
+  });
+  // Datos de presentación (casa del Guardián) para el Trophy Board; sin tablas de puntos.
+  res.guardianes = res.guardianes.map((g) => {
+    const act = xecretoPorKey.get(g.key);
+    const house = act && act.houseId ? casaPorId.get(act.houseId) : null;
+    return { ...g, casa: house ? house.name : null, elemento: house ? house.element : null, activityId: act ? act.id : null };
+  });
+  return res;
+}
+
+/**
  * Estado de los Guardianes del usuario.
  * @returns {{modo, despiertos, total, guardianes:[...]}}
  */
 async function estadoDeUsuario(userId, { transaction, modo = cfg.modo() } = {}) {
+  if (modo === "curva") return estadoCurvaDeUsuario(userId, { transaction });
   const keys = cfg.GUARDIANES.map((g) => g.key);
   const [user, houses, xecretos, hechos] = await Promise.all([
     User.findByPk(userId, { attributes: ["id", "casa"], transaction }),
@@ -167,7 +250,7 @@ async function estadoDeUsuario(userId, { transaction, modo = cfg.modo() } = {}) 
     }
     // Hospedaje: puntos propios para la casa del huésped, sin actividad que marcar.
     const casaUsuario = user ? casaDelUsuario(user.casa, houses) : null;
-    const hospedaje = cfg.PUNTOS_POR_CATEGORIA.Hospedaje || 0;
+    const hospedaje = cfg.puntosPorCategoria().Hospedaje || 0;
     if (casaUsuario && hospedaje) {
       ganados.push({ houseId: casaUsuario, category: "Hospedaje", points: hospedaje });
       disponibles[casaUsuario] = disponibles[casaUsuario] || {};
@@ -229,4 +312,4 @@ async function estadoDeUsuario(userId, { transaction, modo = cfg.modo() } = {}) 
   };
 }
 
-module.exports = { asignarPuntos, estadoDeUsuario, casaDelUsuario };
+module.exports = { asignarPuntos, estadoCurva, estadoDeUsuario, casaDelUsuario };
