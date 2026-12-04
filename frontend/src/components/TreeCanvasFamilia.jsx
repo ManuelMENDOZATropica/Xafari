@@ -32,14 +32,18 @@ function calcInitialPos() {
 }
 
 // Posición (px del canvas) de cada familiar, por orden de llegada (máx. 6)
+// Pies de cada familiar sobre la cara superior del pedestal (coords del canvas 2450×4200).
+// Eje del árbol x≈1225; el jugador va al frente al centro (PLAYER_POS). Se alternan
+// izquierda/derecha para que el grupo quede simétrico; los de atrás (y menor) quedan detrás.
 const positionsById = {
-  1: { x: 1450, y: 3000 },
-  2: { x: 1100, y: 3000 },
-  3: { x: 1400, y: 3050 },
-  4: { x: 1150, y: 3050 },
-  5: { x: 1350, y: 3100 },
-  6: { x: 1200, y: 3100 },
+  1: { x: 1040, y: 3170 },
+  2: { x: 1410, y: 3170 },
+  3: { x: 885, y: 3200 },
+  4: { x: 1565, y: 3200 },
+  5: { x: 1130, y: 3140 },
+  6: { x: 1320, y: 3140 },
 };
+const PLAYER_POS = { x: 1225, y: 3220 };
 
 // Tipos de insignia → posiciones. Las llaves son activity.name en la BD
 // (xecreto1…10, camion…xpiral, acai…tostada), igual que el progreso.
@@ -249,12 +253,13 @@ export default function TreeCanvasFamilia({ insigniaReciente }) {
           <div
             className="absolute"
             style={{
-              left: `${(1270 / CANVAS_WIDTH) * 100}%`,
-              top: `${(3110 / CANVAS_HEIGHT) * 100}%`,
+              left: `${(PLAYER_POS.x / CANVAS_WIDTH) * 100}%`,
+              top: `${(PLAYER_POS.y / CANVAS_HEIGHT) * 100}%`,
               width: `${(90 / CANVAS_WIDTH) * 200}%`,
               height: `${(130 / CANVAS_HEIGHT) * 200}%`,
               transform: "translate(-50%, -100%) scale(1.1)",
-              zIndex: 3200,
+              transformOrigin: "50% 100%", // crece hacia arriba: los pies no se mueven
+              zIndex: 3300,
             }}
           >
             <AvatarRender

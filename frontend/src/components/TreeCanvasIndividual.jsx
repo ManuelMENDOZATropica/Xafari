@@ -198,11 +198,12 @@ export default function TreeCanvasIndividual({
           <div
             className="absolute z-40"
             style={{
-              left: `${(615 / CANVAS_WIDTH) * 100}%`,
-              top:  `${(910 / CANVAS_HEIGHT) * 100}%`,
-              width:  `${(90  / CANVAS_WIDTH)  * 100}%`,
-              height: `${(130 / CANVAS_HEIGHT) * 100}%`,
-              transform: "translate(680%, 1525%) scale(3)",
+              // Pies al centro del pedestal, sobre el eje del árbol (x≈1225 del canvas 2450×4200)
+              left: `${(1225 / CANVAS_WIDTH) * 100}%`,
+              top:  `${(3220 / CANVAS_HEIGHT) * 100}%`,
+              width:  `${(270 / CANVAS_WIDTH)  * 100}%`,
+              height: `${(390 / CANVAS_HEIGHT) * 100}%`,
+              transform: "translate(-50%, -100%)",
             }}
           >
             <AvatarRender className="w-full h-full" />
