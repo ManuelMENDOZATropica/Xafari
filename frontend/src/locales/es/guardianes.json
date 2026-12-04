@@ -1,0 +1,46 @@
+{
+  "guardianesBoard": {
+    "title": "Guardianes",
+    "menu": "Guardianes",
+    "despiertos": "{{count}} de {{total}} Guardianes despiertos",
+    "encontrados_one": "{{count}} de {{total}} Guardianes encontrados",
+    "encontrados_other": "{{count}} de {{total}} Guardianes encontrados",
+    "faltanSiguiente_one": "1 punto para despertar al siguiente Guardián",
+    "faltanSiguiente_other": "{{count}} puntos para despertar al siguiente Guardián",
+    "todosDespiertos": "¡Despertaste a todos los Guardianes!",
+    "estado": {
+      "petrificado": "Petrificado",
+      "agrietado": "Despertando",
+      "despierto": "Despierto"
+    },
+    "faltanPuntos_one": "Te falta 1 punto",
+    "faltanPuntos_other": "Te faltan {{count}} puntos",
+    "faltanCasa_one": "Te falta 1 punto de {{casa}}",
+    "faltanCasa_other": "Te faltan {{count}} puntos de {{casa}}",
+    "pistaXecreto": "Sigue la pista de su Xecreto",
+    "siguiente": "Es el siguiente en despertar",
+    "sigueExplorando": "Sigue explorando para despertarlo",
+    "yaDespierto": "Ya despertó",
+    "loading": "Buscando a los Guardianes…",
+    "error": "No pudimos ver a los Guardianes. Revisa tu conexión.",
+    "retry": "Reintentar",
+    "close": "Cerrar"
+  },
+  "recompensa": {
+    "gran": "Gran descubrimiento",
+    "descubrimiento": "Descubrimiento",
+    "hallazgo": "Hallazgo"
+  },
+  "guardianDormido": {
+    "title": "El Guardián {{name}} sigue dormido",
+    "titleGenerico": "Este Guardián sigue dormido",
+    "casa_one": "Para despertarlo te falta 1 punto de {{casa}}.",
+    "casa_other": "Para despertarlo te faltan {{count}} puntos de {{casa}}.",
+    "mixto": "Para despertarlo te faltan {{faltan}} puntos; {{propios}} deben ser de {{casa}}.",
+    "puntos_one": "Para despertarlo te falta 1 punto.",
+    "puntos_other": "Para despertarlo te faltan {{count}} puntos.",
+    "suCasa": "su casa",
+    "hint": "Vive más experiencias y vuelve a escanear este Xecreto: tu código seguirá funcionando.",
+    "verGuardianes": "Ver Guardianes"
+  }
+}

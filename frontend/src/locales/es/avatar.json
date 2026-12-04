@@ -14,5 +14,15 @@
   "saveAvatarAndContinue": "Guardar",
   "face": "Cara",
   "randomize": "Aleatorio",
-  "reset": "Reiniciar"
+  "reset": "Reiniciar",
+  "avatarTabSkin": "Piel",
+  "avatarTabFeatures": "Cara",
+  "avatarTabHair": "Cabello",
+  "avatarTabAccessories": "Accesorios",
+  "avatarTabHat": "Sombrero",
+  "avatarNone": "Ninguno",
+  "avatarWithHat": "Con sombrero",
+  "avatarWithoutHat": "Sin sombrero",
+  "avatarExpression": "Expresión {{n}}",
+  "avatarOptionOf": "{{parte}} {{n}}"
 }

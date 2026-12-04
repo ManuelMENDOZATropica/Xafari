@@ -1,24 +1,27 @@
-# Use the official Node.js 20 alpine image as base
-FROM node:20-alpine
+# Imagen del backend (ECS Fargate, Render o cualquier runtime de contenedores).
+# Node 24 LTS sobre Alpine (musl). sharp y bcrypt traen binarios precompilados para linux-musl
+# (x64 y arm64): `npm ci` los toma del package-lock sin compilar nada.
+FROM node:24-alpine
 
-# Set the working directory inside the container
 WORKDIR /app
+ENV NODE_ENV=production \
+    PORT=3000
 
-# Copy package files first for caching
+# Dependencias primero (cache). Sin devDependencies (sqlite3, jest...).
 COPY package*.json ./
+RUN npm ci --omit=dev && npm cache clean --force \
+    && node -e "require('sharp'); require('bcrypt'); console.log('sharp y bcrypt OK en', process.platform, process.arch)"
 
-# Install only production dependencies
-RUN npm ci --omit=dev
+# CA de Amazon RDS (todas las regiones) para verificar el certificado de la base:
+# en la task definir DB_SSL_CA=/app/certs/rds-global-bundle.pem
+ADD --chmod=644 https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /app/certs/rds-global-bundle.pem
 
-# Copy the rest of the application files
-COPY . .
+COPY --chown=node:node . .
 
-# Expose the port the server listens on
+# Sin root
+USER node
+
 EXPOSE 3000
-
-# Set production environment variables
-ENV PORT=3000
-ENV NODE_ENV=production
-
-# Command to run the application
+# Forma exec: node es el PID 1 y recibe SIGTERM directo (server.js cierra limpio).
+# El health check lo hace el ALB (GET /health); ECS ignora HEALTHCHECK del Dockerfile.
 CMD ["node", "server.js"]

@@ -22,6 +22,12 @@
   --color-info:               #658F9B;
   --color-success:            #4E7A3F;
 
+  /* La app tiene una sola paleta: los controles nativos (inputs, selects,
+     barras de scroll) no deben cambiar a oscuro con el sistema. */
+  color-scheme: light;
+  color: var(--color-primary);
+  background-color: var(--color-secondary);
+
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -29,13 +35,12 @@
 }
 
 
+/* Enlaces: heredan el color del texto (antes la plantilla de Vite los pintaba
+   de azul #646cff). Cada enlace con color propio lo define con sus clases. */
 a {
   font-weight: 500;
-  color: #646cff;
+  color: inherit;
   text-decoration: inherit;
-}
-a:hover {
-  color: #535bf2;
 }
 
 html {
@@ -64,154 +69,80 @@ h1 {
   line-height: 1.1;
 }
 
+/* Base de botones (heredada de la plantilla de Vite). Se conservan medidas y
+   fondo crema de la app, pero SIN depender del esquema de color del sistema:
+   antes, con el sistema en modo oscuro, los botones sin fondo propio salían
+   negros (#1a1a1a) y al pasar el mouse tenían borde azul (#646cff). */
 button {
   border-radius: 8px;
   border: 1px solid transparent;
   padding: 0.6em 1.2em;
   font-size: 1em;
   font-weight: 500;
-  font-family: "Volume CT", sans-serif;
-  background-color: #1a1a1a;
+  font-family: "Volume TC", sans-serif;
+  background-color: var(--color-surface);
+  color: inherit;
   cursor: pointer;
   transition: border-color 0.25s;
 }
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
 button:focus-visible {
   outline: 4px auto -webkit-focus-ring-color;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: var(--color-primary);
-    background-color: var(--color-secondary);
-  }
-  a:hover {
-    color: var(--color-primary-variant);
-  }
-  button {
-    background-color: var(--color-surface);
-  }
-}
-
-
+/* Fuentes en woff2 (convertidas de OTF con fonttools). Solo los pesos que usa la app:
+   400, 400 italic, 500, 700 (también cubre 600) y 900 (también cubre 800). */
 @font-face {
   font-family: "Apercu Pro";
-  src: url("/fonts/Apercu Pro Thin.otf") format("opentype");
-  font-weight: 100;
-  font-style: normal;
-}
-@font-face {
-  font-family: "Apercu Pro";
-  src: url("/fonts/Apercu Pro Thin Italic.otf") format("opentype");
-  font-weight: 100;
-  font-style: italic;
-}
-
-@font-face {
-  font-family: "Apercu Pro";
-  src: url("/fonts/Apercu Pro Extra Light.otf") format("opentype");
-  font-weight: 200;
-  font-style: normal;
-}
-@font-face {
-  font-family: "Apercu Pro";
-  src: url("/fonts/Apercu Pro Extra Light Italic.otf") format("opentype");
-  font-weight: 200;
-  font-style: italic;
-}
-
-@font-face {
-  font-family: "Apercu Pro";
-  src: url("/fonts/Apercu Pro Light.otf") format("opentype");
-  font-weight: 300;
-  font-style: normal;
-}
-@font-face {
-  font-family: "Apercu Pro";
-  src: url("/fonts/Apercu Pro Light Italic.otf") format("opentype");
-  font-weight: 300;
-  font-style: italic;
-}
-
-@font-face {
-  font-family: "Apercu Pro";
-  src: url("/fonts/Apercu Pro Regular.otf") format("opentype");
+  src: url("/fonts/apercu-pro-regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
-}
-@font-face {
-  font-family: "Apercu Pro";
-  src: url("/fonts/Apercu Pro Italic.otf") format("opentype");
-  font-weight: 400;
-  font-style: italic;
+  font-display: swap;
 }
 
 @font-face {
   font-family: "Apercu Pro";
-  src: url("/fonts/Apercu Pro Medium.otf") format("opentype");
+  src: url("/fonts/apercu-pro-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Apercu Pro";
+  src: url("/fonts/apercu-pro-medium.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
-}
-@font-face {
-  font-family: "Apercu Pro";
-  src: url("/fonts/Apercu Pro Medium Italic.otf") format("opentype");
-  font-weight: 500;
-  font-style: italic;
+  font-display: swap;
 }
 
 @font-face {
   font-family: "Apercu Pro";
-  src: url("/fonts/Apercu Pro Bold.otf") format("opentype");
+  src: url("/fonts/apercu-pro-bold.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
-}
-@font-face {
-  font-family: "Apercu Pro";
-  src: url("/fonts/Apercu Pro Bold Italic.otf") format("opentype");
-  font-weight: 700;
-  font-style: italic;
+  font-display: swap;
 }
 
 @font-face {
   font-family: "Apercu Pro";
-  src: url("/fonts/Apercu Pro Black.otf") format("opentype");
+  src: url("/fonts/apercu-pro-black.woff2") format("woff2");
   font-weight: 900;
   font-style: normal;
-}
-@font-face {
-  font-family: "Apercu Pro";
-  src: url("/fonts/Apercu Pro Black Italic.otf") format("opentype");
-  font-weight: 900;
-  font-style: italic;
-}
-
-@font-face {
-  font-family: "Apercu Pro";
-  src: url("/fonts/Apercu Pro Regular.otf") format("opentype");
-  font-weight: 400;
-  font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
   font-family: "Volume TC";
-  src: url("/fonts/VolumeTC-RusticSolid.otf") format("opentype");
+  src: url("/fonts/volumetc-rusticsolid.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
-}
-
-@font-face {
-  font-family: "Volume TC";
-  src: url("/fonts/VolumeTC-RusticSolidItalic.otf") format("opentype");
-  font-weight: 700;
-  font-style: italic;
+  font-display: swap;
 }
 
 @font-face {
   font-family: "Volume TC Sans";
-  src: url("/fonts/VolumeTCSans-RusticSolid.otf") format("opentype");
+  src: url("/fonts/volumetcsans-rusticsolid.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
+  font-display: swap;
 }

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
 import XafariContext from "./XafariContext";
 import CloseIcon from "./CloseIcon";
+import { asset } from "@/lib/assets";
 
 const SOUND_OPTIONS = [
   { value: "full",    labelKey: "soundFull",    icon: "/iconos/icon_volumen3.svg" },
@@ -26,7 +27,7 @@ export default function SoundMenu({ className = "" }) {
         className={`flex items-center justify-center w-[52px] h-[52px] bg-transparent border-none p-0 active:scale-90 transition-transform ${className}`}
       >
         <img
-          src="/iconos/menuSonido.png"
+          src={asset("/iconos/menuSonido.png")}
           alt={t("soundMenu")}
           className="w-[52px] h-[52px] object-contain"
           aria-hidden
@@ -109,7 +110,7 @@ export default function SoundMenu({ className = "" }) {
                       }}
                     >
                       <img
-                        src={opt.icon}
+                        src={asset(opt.icon)}
                         alt=""
                         className="w-5 h-5 object-contain"
                         style={{ filter: isActive ? "brightness(0) invert(1)" : "none" }}

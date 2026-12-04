@@ -1,0 +1,46 @@
+{
+  "guardianesBoard": {
+    "title": "Guardiões",
+    "menu": "Guardiões",
+    "despiertos": "{{count}} de {{total}} Guardiões despertos",
+    "encontrados_one": "{{count}} de {{total}} Guardiões encontrados",
+    "encontrados_other": "{{count}} de {{total}} Guardiões encontrados",
+    "faltanSiguiente_one": "1 ponto para despertar o próximo Guardião",
+    "faltanSiguiente_other": "{{count}} pontos para despertar o próximo Guardião",
+    "todosDespiertos": "Você despertou todos os Guardiões!",
+    "estado": {
+      "petrificado": "Petrificado",
+      "agrietado": "Despertando",
+      "despierto": "Desperto"
+    },
+    "faltanPuntos_one": "Falta 1 ponto",
+    "faltanPuntos_other": "Faltam {{count}} pontos",
+    "faltanCasa_one": "Falta 1 ponto da {{casa}}",
+    "faltanCasa_other": "Faltam {{count}} pontos da {{casa}}",
+    "pistaXecreto": "Siga a pista do seu Xecreto",
+    "siguiente": "É o próximo a despertar",
+    "sigueExplorando": "Continue explorando para despertá-lo",
+    "yaDespierto": "Já despertou",
+    "loading": "Procurando os Guardiões…",
+    "error": "Não conseguimos ver os Guardiões. Verifique sua conexão.",
+    "retry": "Tentar de novo",
+    "close": "Fechar"
+  },
+  "recompensa": {
+    "gran": "Grande descoberta",
+    "descubrimiento": "Descoberta",
+    "hallazgo": "Achado"
+  },
+  "guardianDormido": {
+    "title": "O Guardião {{name}} ainda está dormindo",
+    "titleGenerico": "Este Guardião ainda está dormindo",
+    "casa_one": "Para despertá-lo falta 1 ponto da {{casa}}.",
+    "casa_other": "Para despertá-lo faltam {{count}} pontos da {{casa}}.",
+    "mixto": "Para despertá-lo faltam {{faltan}} pontos; {{propios}} devem ser da {{casa}}.",
+    "puntos_one": "Para despertá-lo falta 1 ponto.",
+    "puntos_other": "Para despertá-lo faltam {{count}} pontos.",
+    "suCasa": "sua casa",
+    "hint": "Viva mais experiências e escaneie este Xecreto de novo: seu código continuará funcionando.",
+    "verGuardianes": "Ver Guardiões"
+  }
+}

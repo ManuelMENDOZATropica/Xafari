@@ -1,0 +1,13 @@
+node_modules
+npm-debug.log*
+.env
+.env.*
+!.env.example
+*.sqlite
+coverage
+tests
+qrcodes
+uploads
+.vercel
+.git
+.DS_Store

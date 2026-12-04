@@ -1,13 +1,12 @@
 import { Component, useContext, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import LanguageToggle from "@/components/LanguageToggle";
+import i18next from "@/i18n";
 import XafariContext from "@/components/XafariContext";
 
 import XecretosCards from "@/components/XecretosCards";
 import XperienciasXtop from "@/components/XperienciasXtop";
-import ChecklistGastro from "@/components/ChecklistGastro";
 import PodiumModal from "@/components/PodiumModal";
 import TreeCanvasIndividual from "@/components/TreeCanvasIndividual";
 import TreeCanvasFamilia from "@/components/TreeCanvasFamilia";
@@ -16,6 +15,8 @@ import Xelfies from "@/components/xelfies";
 import SoundMenu from "@/components/SoundMenu";
 import ModalFamilia from "@/components/ModalFamilia";
 import ModalAjustes from "@/components/ModalAjustes";
+import GuardianesBoard from "@/components/GuardianesBoard";
+import { asset } from "@/lib/assets";
 
 // Error Boundary — captura crashes de iOS Safari en TreeCanvasFamilia
 class FamiliaErrorBoundary extends Component {
@@ -36,15 +37,15 @@ class FamiliaErrorBoundary extends Component {
           display: "flex", flexDirection: "column", alignItems: "center",
           justifyContent: "center", height: "100%", gap: 12, opacity: 0.6,
         }}>
-          <span style={{ fontSize: 32 }}>🌳</span>
+          <span aria-hidden="true" style={{ fontSize: 32 }}>🌳</span>
           <p style={{ fontSize: 13, color: "#3D1A00", fontFamily: "sans-serif" }}>
-            Error al cargar el árbol familiar
+            {i18next.t("tree.familyError")}
           </p>
           <button
             onClick={() => this.setState({ hasError: false })}
             style={{ fontSize: 12, color: "#3D1A00", textDecoration: "underline", background: "none", border: "none", cursor: "pointer" }}
           >
-            Reintentar
+            {i18next.t("qr.retry")}
           </button>
         </div>
       );
@@ -124,49 +125,20 @@ const IndividualIcon = (props) => (
   </svg>
 );
 
-const SUPPORTED_LANGUAGES = ["es", "en", "pt"];
-
-const LANGUAGE_FLAGS = {
-  es: "🇲🇽",
-  en: "🇺🇸",
-  pt: "🇧🇷",
-};
-
-const SOUND_OPTIONS = [
-  { value: "full", labelKey: "soundFull" },
-  { value: "medium", labelKey: "soundMedium" },
-  { value: "vibrate", labelKey: "soundVibrate" },
-  { value: "off", labelKey: "soundOff" },
-];
-
-const SOUND_ICONS = {
-  full: (
-    <img src="/iconos/icon_volumen3.svg" alt="Full Volume" className="h-6 w-6 object-contain" />
-  ),
-  medium: (
-    <img src="/iconos/icon_volumen2.svg" alt="Medium Volume" className="h-6 w-6 object-contain" />
-  ),
-  vibrate: (
-    <img src="/iconos/icon_volumen1.svg" alt="Vibrate" className="h-6 w-6 object-contain" />
-  ),
-  off: (
-    <img src="/iconos/icon_volumen0.png" alt="Muted" className="h-6 w-6 object-contain" />
-  ),
-};
-
 export default function TreeOfLife() {
-  const { t, i18n } = useTranslation();
-  const { soundSetting, setSoundSetting, triggerClickFeedback, token,
-          xecretos, progresoXperiencias: respuestasCorrectas, progresoChecklist: checklistProgreso } =
+  const { t } = useTranslation();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { xecretos, progresoXperiencias: respuestasCorrectas, progresoChecklist: checklistProgreso } =
     useContext(XafariContext);
 
   const [modoFamilia, setModoFamilia] = useState(false);
   const [showFamiliaModal, setShowFamiliaModal] = useState(false);
-  const [showChecklistModal, setShowChecklistModal] = useState(false);
   const [showPodiumModal, setShowPodiumModal] = useState(false);
   const [showXecretoModal, setShowXecretoModal] = useState(false);
   const [showXperienciasModal, setShowXperienciasModal] = useState(false);
   const [showXelfiesModal, setShowXelfiesModal] = useState(false);
+  const [showGuardianesModal, setShowGuardianesModal] = useState(false);
   const [showMapaModal, setShowMapaModal] = useState(false);
   const [mapaFilter, setMapaFilter] = useState("xperiencias");
   const [mapaFromXelfies, setMapaFromXelfies] = useState(false);
@@ -176,25 +148,29 @@ export default function TreeOfLife() {
 
   // Ocultar botón Solo/Familia cuando cualquier modal está abierto
   const anyModalOpen = showPodiumModal || showXecretoModal || showXperienciasModal ||
-    showXelfiesModal || showMapaModal || showSettingsModal || showChecklistModal;
+    showXelfiesModal || showMapaModal || showSettingsModal || showGuardianesModal;
 
-  const [insigniaReciente, setInsigniaReciente] = useState(null);
-  const [checklistReciente, setChecklistReciente] = useState(null);
-  const [guardianReciente, setGuardianReciente] = useState(null);
-
-  const currentLanguage = i18n.language?.split("-")[0] ?? "es";
-
+  // Insignia recién ganada (p. ej. al volver de /q/...) o modal a abrir al llegar.
+  const [insigniaReciente, setInsigniaReciente] = useState(() => location.state?.insigniaReciente || null);
+  const [showXperienciasFromState] = useState(() => location.state?.open === "xperiencias");
+  const [showGuardianesFromState] = useState(() => location.state?.open === "guardianes");
 
   useEffect(() => {
-    if (insigniaReciente || checklistReciente || guardianReciente) {
-      const timeout = setTimeout(() => {
-        setInsigniaReciente(null);
-        setChecklistReciente(null);
-        setGuardianReciente(null);
-      }, 4000);   // 4s para que la animación sea visible
-      return () => clearTimeout(timeout);
+    if (showXperienciasFromState) setShowXperienciasModal(true);
+    if (showGuardianesFromState) {
+      setShowArbolMenu(true);
+      setShowGuardianesModal(true);
     }
-  }, [insigniaReciente, checklistReciente, guardianReciente]);
+    // Limpia el state del historial para que recargar no repita la animación.
+    if (location.state) navigate(location.pathname, { replace: true, state: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al montar
+  }, []);
+
+  useEffect(() => {
+    if (!insigniaReciente) return undefined;
+    const timeout = setTimeout(() => setInsigniaReciente(null), 4000); // 4 s para que la animación sea visible
+    return () => clearTimeout(timeout);
+  }, [insigniaReciente]);
 
 
   const xtopNombres = [
@@ -205,10 +181,8 @@ export default function TreeOfLife() {
 
   // Derived from context (BD) — reactive
   const xtopProgreso = {};
-  const xperienciasProgreso = {};
-  Object.entries(respuestasCorrectas).forEach(([k]) => {
+  Object.keys(respuestasCorrectas).forEach((k) => {
     if (xtopNombres.includes(k)) xtopProgreso[k] = true;
-    else if (k.startsWith("x")) xperienciasProgreso[k] = true;
   });
 
 
@@ -219,6 +193,7 @@ export default function TreeOfLife() {
     setShowMapaModal(false);
     setShowPodiumModal(false);
     setShowSettingsModal(false);
+    setShowGuardianesModal(false);
   };
 
   const handleToggleArbolMenu = () => {
@@ -233,7 +208,9 @@ export default function TreeOfLife() {
       ? "xelfies"
       : showXecretoModal
         ? "xecretos"
-        : null;
+        : showGuardianesModal
+          ? "guardianes"
+          : null;
 
   const handleOpenXperiencias = () => {
     closePrimaryModals();
@@ -244,6 +221,11 @@ export default function TreeOfLife() {
   const handleOpenXecretos = () => {
     closePrimaryModals();
     setShowXecretoModal(true);
+  };
+
+  const handleOpenGuardianes = () => {
+    closePrimaryModals();
+    setShowGuardianesModal(true);
   };
 
   const handleOpenXelfies = () => {
@@ -274,17 +256,6 @@ export default function TreeOfLife() {
     setShowSettingsModal(true);
   };
 
-  const handleSoundSelect = (value) => {
-    setSoundSetting(value);
-    if (typeof triggerClickFeedback === "function") {
-      triggerClickFeedback(value);
-    }
-  };
-
-  const handleLanguageSelect = (lang) => {
-    i18n.changeLanguage(lang);
-  };
-
   const handleCloseSettingsModal = () => {
     setShowSettingsModal(false);
   };
@@ -292,7 +263,9 @@ export default function TreeOfLife() {
   // El submenu (Xperiencias/Xelfies/Xecretos) ya NO se cierra al abrir sus modales.
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden font-apercu bg-[url('/arbol/fondoArbol.png')] bg-cover bg-center flex flex-col">
+    <div className="relative h-screen w-screen overflow-hidden font-apercu bg-cover bg-center flex flex-col"
+      style={{ backgroundImage: `url("${asset("/arbol/fondoArbol.webp")}")` }}
+    >
 
       <div className="absolute inset-0 pb-[calc(2vh+210px)] pt-14 w-full flex items-center justify-center z-10 pointer-events-none">
         <div className="w-full h-full pointer-events-auto">
@@ -307,9 +280,7 @@ export default function TreeOfLife() {
             <TreeCanvasIndividual
               key="canvas-individual"
               xecretos={xecretos}
-              respuestasCorrectas={respuestasCorrectas}
               checklistProgreso={checklistProgreso}
-              xperienciasProgreso={xperienciasProgreso}
               xtopProgreso={xtopProgreso}
               insigniaReciente={insigniaReciente}
             />
@@ -329,18 +300,19 @@ export default function TreeOfLife() {
               exit={{ opacity: 0, scale: 0.8 }}
               transition={{ duration: 0.2 }}
               onClick={() => setShowFamiliaModal(true)}
+              aria-label={t("family.title")}
               className="flex items-center gap-1.5 px-3 py-2 rounded-full shadow-md active:scale-95 transition-all"
               style={{ backgroundColor: "#3D1A00" }}
             >
               {/* QR icon */}
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="#F2E8DA" strokeWidth={2}>
+              <svg aria-hidden="true" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="#F2E8DA" strokeWidth={2}>
                 <rect x="3" y="3" width="7" height="7" rx="1" />
                 <rect x="14" y="3" width="7" height="7" rx="1" />
                 <rect x="3" y="14" width="7" height="7" rx="1" />
                 <path strokeLinecap="round" d="M14 14h3M17 14v3M14 17h3M17 17v3" />
               </svg>
               {/* + icon */}
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="#F2E8DA" strokeWidth={2.5}>
+              <svg aria-hidden="true" className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="#F2E8DA" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
               </svg>
             </motion.button>
@@ -357,10 +329,10 @@ export default function TreeOfLife() {
           className="absolute top-4 left-4 z-40 flex items-center bg-[#80A850] rounded-full px-1.5 py-1.5 shadow-md gap-0 font-volume"
         >
           <span className={`flex items-center justify-center px-5 py-1.5 rounded-full text-sm font-volume transition-all duration-200 ${!modoFamilia ? "bg-[#C9DCB5] text-[#233C15] shadow-sm" : "bg-transparent text-white"}`}>
-            Solo
+            {t("tree.solo")}
           </span>
           <span className={`flex items-center justify-center px-5 py-1.5 rounded-full text-sm font-volume transition-all duration-200 ${modoFamilia ? "bg-[#C9DCB5] text-[#233C15] shadow-sm" : "bg-transparent text-white"}`}>
-            Familia
+            {t("tree.family")}
           </span>
         </button>
       )}
@@ -377,7 +349,7 @@ export default function TreeOfLife() {
                 podioPerido === p ? "bg-[#C9DCB5] text-[#233C15] shadow-sm" : "bg-transparent text-white"
               }`}
             >
-              {p.charAt(0).toUpperCase() + p.slice(1)}
+              {t(`leaderboard.period.${p}`)}
             </button>
           ))}
         </div>
@@ -394,32 +366,38 @@ export default function TreeOfLife() {
                 transition={{ duration: 0.2 }}
                 className="w-full flex justify-center"
               >
-                <div className="flex items-stretch gap-0 rounded-2xl bg-[#7b5226] text-white shadow-xl max-w-3xl w-full justify-center overflow-hidden">
+                <div className="flex items-stretch gap-0 rounded-2xl bg-[#7b5226] text-white shadow-xl max-w-[420px] w-full justify-center overflow-hidden">
                   {[
                     {
                       key: "xperiencias",
-                      label: "Xperiencias",
-                      icon: "/iconos/xperiencias.png",
+                      label: t("xperiencesLabel"),
+                      icon: "/iconos/xperiencias.svg",
                       onClick: handleOpenXperiencias,
                     },
                     {
                       key: "xelfies",
-                      label: "Xelfies",
-                      icon: "/iconos/xelfies.png",
+                      label: t("xelfies"),
+                      icon: "/iconos/xelfies.svg",
                       onClick: handleOpenXelfies,
                     },
                     {
                       key: "xecretos",
-                      label: "Xecretos",
-                      icon: "/iconos/xecretos.png",
+                      label: t("secretsLabel"),
+                      icon: "/iconos/xecretos.svg",
                       onClick: handleOpenXecretos,
+                    },
+                    {
+                      key: "guardianes",
+                      label: t("guardianesBoard.menu"),
+                      icon: "/iconos/guardianes.svg",
+                      onClick: handleOpenGuardianes,
                     },
                   ].map(({ key, label, icon, onClick }) => (
                     <button
                       type="button"
                       key={key}
                       onClick={onClick}
-                      className="flex flex-1 flex-col items-center justify-center gap-1 px-4 py-2 text-white transition-colors duration-200"
+                      className="flex flex-1 min-w-0 flex-col items-center justify-center gap-1 px-1 py-2 text-white transition-colors duration-200"
                       style={{
                         backgroundColor: activeSubmenuKey === key
                           ? "rgba(0,0,0,0.30)"
@@ -427,14 +405,14 @@ export default function TreeOfLife() {
                       }}
                     >
                       <img
-                        src={icon}
-                        alt={label}
+                        src={asset(icon)}
+                        alt=""
                         className="object-contain"
                         style={{ width: "34px", height: "34px" }}
                       />
                       <span
                         style={{ fontFamily: "'Volume TC Sans', sans-serif" }}
-                        className="text-sm tracking-wide"
+                        className="text-[13px] tracking-normal min-[400px]:text-sm min-[400px]:tracking-wide max-w-full truncate"
                       >
                         {label}
                       </span>
@@ -445,33 +423,33 @@ export default function TreeOfLife() {
             )}
           </AnimatePresence>
 
-          <div className="grid grid-cols-4 gap-2 w-full">
+          <div className="grid grid-cols-4 gap-2 w-full max-w-[420px] mx-auto">
             {[
               {
                 key: "arbol",
-                label: "Árbol",
-                icon: "/iconos/icono arbol.png",
+                label: t("nav.tree"),
+                icon: "/iconos/icono-arbol.svg",
                 active: showArbolMenu,
                 onClick: handleToggleArbolMenu,
               },
               {
                 key: "mapa",
-                label: "Mapa",
-                icon: "/iconos/icono Mapa.png",
+                label: t("nav.map"),
+                icon: "/iconos/icono-mapa.svg",
                 active: showMapaModal,
-                onClick: handleOpenMapa,
+                onClick: () => handleOpenMapa("xperiencias"), // sin el evento de click como filtro
               },
               {
                 key: "podio",
-                label: "Podio",
-                icon: "/iconos/icono Podio.png",
+                label: t("nav.podium"),
+                icon: "/iconos/icono-podio.svg",
                 active: showPodiumModal,
                 onClick: handleOpenPodio,
               },
               {
                 key: "ajustes",
-                label: "Ajustes",
-                icon: "/iconos/icono Ajustes.png",
+                label: t("nav.settings"),
+                icon: "/iconos/icono-ajustes.svg",
                 active: showSettingsModal,
                 onClick: handleOpenSettings,
               },
@@ -485,8 +463,8 @@ export default function TreeOfLife() {
               >
                 <div className="flex flex-1 items-center justify-center w-full">
                   <img
-                    src={icon}
-                    alt={label}
+                    src={asset(icon)}
+                    alt=""
                     className="w-full object-contain"
                     style={{ maxHeight: "85%" }}
                   />
@@ -506,7 +484,7 @@ export default function TreeOfLife() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <div className="pointer-events-auto absolute top-[8%] left-[12px] right-[12px]" style={{ bottom: "calc(2vh + 160px)" }}>
+            <div className="pointer-events-auto absolute top-[8%] inset-x-0 mx-auto w-[calc(100%-24px)] max-w-[420px]" style={{ bottom: "calc(2vh + 160px)" }}>
               <div className="relative h-full w-full rounded-3xl overflow-hidden bg-[#7b5226]">
 
 
@@ -525,7 +503,7 @@ export default function TreeOfLife() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <div className="pointer-events-auto absolute top-[8%] left-[12px] right-[12px]" style={{ bottom: "calc(2vh + 221px)" }}>
+            <div className="pointer-events-auto absolute top-[8%] inset-x-0 mx-auto w-[calc(100%-24px)] max-w-[420px]" style={{ bottom: "calc(2vh + 221px)" }}>
               <div className="relative h-full w-full rounded-3xl overflow-hidden">
                 <ModalFamilia onClose={() => setShowFamiliaModal(false)} />
               </div>
@@ -542,7 +520,7 @@ export default function TreeOfLife() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <div className="pointer-events-auto absolute top-[8%] left-[12px] right-[12px]" style={{ bottom: "calc(2vh + 221px)" }}>
+            <div className="pointer-events-auto absolute top-[8%] inset-x-0 mx-auto w-[calc(100%-24px)] max-w-[420px]" style={{ bottom: "calc(2vh + 221px)" }}>
               <div className="relative h-full w-full overflow-hidden">
                 <XecretosCards
                   onClose={(nuevaInsignia) => {
@@ -559,6 +537,23 @@ export default function TreeOfLife() {
       </AnimatePresence>
 
       <AnimatePresence>
+        {showGuardianesModal && (
+          <motion.div
+            className="fixed inset-0 z-20 pointer-events-none"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <div className="pointer-events-auto absolute top-[8%] inset-x-0 mx-auto w-[calc(100%-24px)] max-w-[420px]" style={{ bottom: "calc(2vh + 221px)" }}>
+              <div className="relative h-full w-full rounded-3xl overflow-hidden bg-[#7b5226]">
+                <GuardianesBoard onClose={() => setShowGuardianesModal(false)} />
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
         {showXperienciasModal && (
           <motion.div
             className="fixed inset-0 z-20 pointer-events-none"
@@ -566,7 +561,7 @@ export default function TreeOfLife() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <div className="pointer-events-auto absolute top-[8%] left-[12px] right-[12px]" style={{ bottom: "calc(2vh + 160px)" }}>
+            <div className="pointer-events-auto absolute top-[8%] inset-x-0 mx-auto w-[calc(100%-24px)] max-w-[420px]" style={{ bottom: "calc(2vh + 160px)" }}>
               <div className="relative h-full w-full rounded-t-3xl overflow-hidden bg-[#7b5226]">
                 <XperienciasXtop
                   onClose={(nuevaInsignia) => {
@@ -582,32 +577,6 @@ export default function TreeOfLife() {
       </AnimatePresence>
 
       <AnimatePresence>
-        {showChecklistModal && (
-          <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
-            <ChecklistGastro
-              onClose={() => {
-                const prev = checklistProgreso;
-                const nuevos = JSON.parse(
-                  localStorage.getItem("progresoChecklistGastro") || "{}"
-                );
-                const nueva = Object.keys(nuevos).find(
-                  (k) => nuevos[k] && !prev[k]
-                );
-                setChecklistProgreso(nuevos);
-                setChecklistReciente(nueva || null);
-                setShowChecklistModal(false);
-              }}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
         {showPodiumModal && (
           <motion.div
             className="fixed inset-0 z-20 pointer-events-none"
@@ -615,7 +584,7 @@ export default function TreeOfLife() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <div className="pointer-events-auto absolute top-[8%] left-[12px] right-[12px]" style={{ bottom: "calc(2vh + 160px)" }}>
+            <div className="pointer-events-auto absolute top-[8%] inset-x-0 mx-auto w-[calc(100%-24px)] max-w-[420px]" style={{ bottom: "calc(2vh + 160px)" }}>
               <div className="relative h-full w-full rounded-3xl overflow-hidden bg-[#7b5226]">
                 <PodiumModal onClose={() => setShowPodiumModal(false)} periodo={podioPerido} />
               </div>
@@ -632,7 +601,7 @@ export default function TreeOfLife() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <div className="pointer-events-auto absolute top-[8%] left-[12px] right-[12px]" style={{ bottom: mapaFromXelfies ? "calc(2vh + 221px)" : "calc(2vh + 160px)" }}>
+            <div className="pointer-events-auto absolute top-[8%] inset-x-0 mx-auto w-[calc(100%-24px)] max-w-[420px]" style={{ bottom: mapaFromXelfies ? "calc(2vh + 221px)" : "calc(2vh + 160px)" }}>
               <div className="relative h-full w-full rounded-3xl overflow-hidden bg-[#7b5226]">
                 <ModalMapa
                   initialFilter={mapaFilter}
@@ -655,7 +624,12 @@ export default function TreeOfLife() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <div className="pointer-events-auto absolute top-[8%] left-[12px] right-[12px]" style={{ bottom: "calc(2vh + 160px)" }}>
+            {/* Con el mapa abierto desde Xelfies, el panel se oculta (sin desmontarse):
+                si no, su franja inferior asoma entre el mapa y el submenú. */}
+            <div
+              className="pointer-events-auto absolute top-[8%] inset-x-0 mx-auto w-[calc(100%-24px)] max-w-[420px]"
+              style={{ bottom: "calc(2vh + 160px)", visibility: showMapaModal && mapaFromXelfies ? "hidden" : undefined }}
+            >
               <div className="relative h-full w-full rounded-t-3xl overflow-hidden bg-[#7b5226]">
                 <Xelfies onClose={() => setShowXelfiesModal(false)} onOpenMapa={() => handleOpenMapa("xelfies")} />
               </div>

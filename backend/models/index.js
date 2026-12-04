@@ -17,6 +17,9 @@ const Clue = require("./clue");
 const UserXelfie = require("./userXelfie");
 
 const UserPreference = require("./userPreference");
+const ContentOverride = require("./contentOverride");
+const AssetOverride = require("./assetOverride");
+const AuditLog = require("./auditLog");
 // user can have many activities and one activity can be done by many users
 
 User.belongsToMany(Activity, {
@@ -60,10 +63,8 @@ Achievement.belongsToMany(User, {
 
 FamilyTree.hasMany(User);
 User.belongsTo(FamilyTree, {
-  foreignKey: {
-    name: "familyTreeId",
-    allowNull: false,
-  },
+  foreignKey: { name: "familyTreeId", allowNull: true },
+  onDelete: "SET NULL",
 });
 
 // one xelfie belongs to one activity only
@@ -114,20 +115,16 @@ Achievement.belongsTo(Activity);
 
 House.hasMany(Achievement);
 Achievement.belongsTo(House, {
-  foreignKey: {
-    name: "houseId",
-    allowNull: false,
-  },
+  foreignKey: { name: "houseId", allowNull: true },
+  onDelete: "SET NULL",
 });
 
 // one house have plenty activities and one achievement belongs to a single house
 
 House.hasMany(Activity);
 Activity.belongsTo(House, {
-  foreignKey: {
-    name: "houseId",
-    allowNull: false,
-  },
+  foreignKey: { name: "houseId", allowNull: true },
+  onDelete: "SET NULL",
 });
 
 module.exports = {
@@ -145,4 +142,7 @@ module.exports = {
   UserActivity,
   UserXelfie,
   UserPreference,
+  ContentOverride,
+  AssetOverride,
+  AuditLog,
 };

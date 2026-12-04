@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
+import { createPortal } from "react-dom";
 import CloseIcon from "./CloseIcon";
 
-import pistaImg from "/instruccionesXecretos/pista.png";
-import escaneaImg from "/instruccionesXecretos/escanea.png";
-import descubreImg from "/instruccionesXecretos/descubre.png";
+// Rutas de public/ (se resuelven con asset() al pintar: pueden tener reemplazo en /admin).
+const pistaImg = "/instruccionesXecretos/pista.webp";
+const escaneaImg = "/instruccionesXecretos/escanea.webp";
+const descubreImg = "/instruccionesXecretos/descubre.webp";
+import { asset } from "@/lib/assets";
 
 const slides = [
   { src: pistaImg, labelKey: "lee_hint" },
@@ -31,7 +34,9 @@ export default function ModalInstruccionesXecretos({ show, onClose }) {
     return () => clearInterval(interval);
   }, [show]);
 
-  return (
+  // Portal al <body>: el modal vive dentro del panel de Xecretos (z-20) y, sin
+  // portal, la barra inferior (z-30) tapaba su parte baja y el botón "Entendido".
+  return createPortal(
     <AnimatePresence>
       {show && (
         <motion.div
@@ -41,14 +46,16 @@ export default function ModalInstruccionesXecretos({ show, onClose }) {
           exit={{ opacity: 0 }}
         >
           <motion.div
-            className="bg-white/90 backdrop-blur-lg rounded-2xl shadow-xl w-[90%] max-w-lg p-6 relative"
+            className="bg-white/90 backdrop-blur-lg rounded-2xl shadow-xl w-[90%] max-w-[420px] p-6 relative"
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.8, opacity: 0 }}
             transition={{ duration: 0.3, ease: "easeInOut" }}
           >
             <button
+              type="button"
               onClick={onClose}
+              aria-label={t("close")}
               className="absolute top-4 right-4 text-gray-600 hover:text-black bg-transparent border-none p-0 m-0"
               title={t("close")}
             >
@@ -63,7 +70,7 @@ export default function ModalInstruccionesXecretos({ show, onClose }) {
               <AnimatePresence initial={false} custom={index}>
                 <motion.img
                   key={index}
-                  src={slides[index].src}
+                  src={asset(slides[index].src)}
                   alt={t(slides[index].labelKey)}
                   className="w-full h-full object-contain select-none"
                   initial={{ x: 100, opacity: 0 }}
@@ -101,6 +108,7 @@ export default function ModalInstruccionesXecretos({ show, onClose }) {
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

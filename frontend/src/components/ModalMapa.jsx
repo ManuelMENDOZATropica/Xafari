@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { asset } from "@/lib/assets";
 
 export default function ModalMapa({ onClose, initialFilter = "xperiencias", fromXelfies = false }) {
   const { t } = useTranslation();
@@ -11,17 +12,19 @@ export default function ModalMapa({ onClose, initialFilter = "xperiencias", from
       {/* Mapa — ocupa todo el espacio disponible */}
       <div className="flex-1 relative overflow-hidden p-3">
         <img
-          src="/mapa/placeholderMapa.png"
-          alt="Mapa del lugar"
+          src={asset("/mapa/placeholderMapa.webp")}
+          alt={t("mapAlt")}
           className="w-full h-full object-cover rounded-2xl"
         />
         {/* Botón volver — solo cuando venimos desde Xelfies */}
         {fromXelfies && (
           <button
+            type="button"
             onClick={onClose}
-            className="absolute top-5 left-5 z-20 w-9 h-9 flex items-center justify-center rounded-full bg-black/40 backdrop-blur-sm text-white hover:bg-black/60 active:scale-95 transition-all shadow-lg"
+            aria-label={t("back")}
+            className="absolute top-5 left-5 z-20 w-9 h-9 p-0 flex items-center justify-center rounded-full bg-black/40 backdrop-blur-sm text-white hover:bg-black/60 active:scale-95 transition-all shadow-lg"
           >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+            <svg aria-hidden="true" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
           </button>

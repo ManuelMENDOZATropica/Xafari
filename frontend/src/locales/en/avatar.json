@@ -14,5 +14,15 @@
   "saveAvatarAndContinue": "Save",
   "face": "Face",
   "randomize": "Randomize",
-  "reset": "Reset"
+  "reset": "Reset",
+  "avatarTabSkin": "Skin",
+  "avatarTabFeatures": "Face",
+  "avatarTabHair": "Hair",
+  "avatarTabAccessories": "Accessories",
+  "avatarTabHat": "Hat",
+  "avatarNone": "None",
+  "avatarWithHat": "With hat",
+  "avatarWithoutHat": "No hat",
+  "avatarExpression": "Expression {{n}}",
+  "avatarOptionOf": "{{parte}} {{n}}"
 }

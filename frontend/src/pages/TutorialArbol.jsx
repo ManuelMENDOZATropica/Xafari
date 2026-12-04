@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
@@ -7,17 +7,30 @@ import XperienciasXtop from "@/components/XperienciasXtop";
 import Xelfies from "@/components/xelfies";
 import XecretosCards from "@/components/XecretosCards";
 import SoundMenu from "@/components/SoundMenu";
+import { takeReturnTo } from "@/lib/returnTo";
+import XafariContext from "@/components/XafariContext";
+import { asset } from "@/lib/assets";
+
+// Texto del tutorial según la dinámica de Guardianes activa (CONTRATO-API §10).
+function claveTutorialXecretos(guardianes) {
+  if (guardianes?.modo === "curva") {
+    return guardianes.requiereXecreto ? "tutorial.xecretosTextoCurvaXecreto" : "tutorial.xecretosTextoCurva";
+  }
+  return guardianes?.modo === "puntos" ? "tutorial.xecretosTextoPuntos" : "tutorial.xecretosTexto";
+}
 
 export default function TutorialArbol() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { guardianes } = useContext(XafariContext);
   const [step, setStep] = useState(0);
 
   const handleTap = () => {
     if (step < 3) {
       setStep(step + 1);
     } else {
-      navigate("/treeoflife");
+      // Si llegó por un QR sin sesión, al terminar el onboarding vuelve a ese QR.
+      navigate(takeReturnTo("/treeoflife"));
     }
   };
 
@@ -61,8 +74,8 @@ export default function TutorialArbol() {
             style={{ position: "absolute", inset: 0, zIndex: 55, pointerEvents: "none" }}
           >
             <img
-              src="/arbol/Arbol de la vida 1.png"
-              alt="Árbol de la vida"
+              src={asset("/arbol/arbol.webp")}
+              alt=""
               style={{
                 position: "absolute",
                 top: "10%",
@@ -88,7 +101,7 @@ export default function TutorialArbol() {
                 margin: 0,
                 padding: "0 24px",
               }}>
-                {t("tutorial.arbol") || "¡Este es el árbol de la vida!"}
+                {t("tutorial.arbol")}
               </p>
             </div>
 
@@ -98,12 +111,12 @@ export default function TutorialArbol() {
               style={{ zIndex: 62 }}
             >
               <div className="flex flex-col items-center gap-3 px-3 w-full">
-                <div className="grid grid-cols-4 gap-2 w-full" style={{ opacity: 0.5 }}>
+                <div className="grid grid-cols-4 gap-2 w-full max-w-[420px] mx-auto" style={{ opacity: 0.5 }}>
                   {[
-                    { key: "arbol",   label: "Árbol",   icon: "/iconos/icono arbol.png",   active: false },
-                    { key: "mapa",    label: "Mapa",    icon: "/iconos/icono Mapa.png",    active: false },
-                    { key: "podio",   label: "Podio",   icon: "/iconos/icono Podio.png",   active: false },
-                    { key: "ajustes", label: "Ajustes", icon: "/iconos/icono Ajustes.png", active: false },
+                    { key: "arbol",   label: "Árbol",   icon: "/iconos/icono-arbol.svg",   active: false },
+                    { key: "mapa",    label: "Mapa",    icon: "/iconos/icono-mapa.svg",    active: false },
+                    { key: "podio",   label: "Podio",   icon: "/iconos/icono-podio.svg",   active: false },
+                    { key: "ajustes", label: "Ajustes", icon: "/iconos/icono-ajustes.svg", active: false },
                   ].map(({ key, label, icon, active }) => (
                     <div
                       key={key}
@@ -118,7 +131,7 @@ export default function TutorialArbol() {
                       }}
                     >
                       <div className="flex flex-1 items-center justify-center w-full">
-                        <img src={icon} alt={label} className="w-full object-contain" style={{ maxHeight: "85%" }} />
+                        <img src={asset(icon)} alt={label} className="w-full object-contain" style={{ maxHeight: "85%" }} />
                       </div>
                       <span
                         style={{ fontFamily: "'Volume TC Sans', sans-serif", fontSize: "14px", lineHeight: "1", paddingBottom: "4px" }}
@@ -148,7 +161,7 @@ export default function TutorialArbol() {
           >
             {/* ── Panel modal Xperiencias (réplica de TreeOfLife) ── */}
             <div
-              className="absolute top-[8%] left-[12px] right-[12px]"
+              className="absolute top-[8%] inset-x-0 mx-auto w-[calc(100%-24px)] max-w-[420px]"
               style={{ bottom: "calc(2vh + 160px)" }}
             >
               <div className="relative h-full w-full rounded-t-3xl overflow-hidden bg-[#7b5226]">
@@ -165,18 +178,18 @@ export default function TutorialArbol() {
 
                 {/* Submenú: Xperiencias / Xelfies / Xecretos */}
                 <div className="w-full flex justify-center">
-                  <div className="flex items-stretch gap-0 rounded-2xl bg-[#7b5226] text-white shadow-xl max-w-3xl w-full justify-center overflow-hidden">
+                  <div className="flex items-stretch gap-0 rounded-2xl bg-[#7b5226] text-white shadow-xl max-w-[420px] w-full justify-center overflow-hidden">
                     {[
-                      { key: "xperiencias", label: "Xperiencias", icon: "/iconos/xperiencias.png", selected: true },
-                      { key: "xelfies",     label: "Xelfies",     icon: "/iconos/xelfies.png",     selected: false },
-                      { key: "xecretos",    label: "Xecretos",    icon: "/iconos/xecretos.png",    selected: false },
+                      { key: "xperiencias", label: "Xperiencias", icon: "/iconos/xperiencias.svg", selected: true },
+                      { key: "xelfies",     label: "Xelfies",     icon: "/iconos/xelfies.svg",     selected: false },
+                      { key: "xecretos",    label: "Xecretos",    icon: "/iconos/xecretos.svg",    selected: false },
                     ].map(({ key, label, icon, selected }) => (
                       <div
                         key={key}
                         className="flex flex-1 flex-col items-center justify-center gap-1 px-4 py-2 text-white"
                         style={{ backgroundColor: selected ? "rgba(0,0,0,0.30)" : "transparent" }}
                       >
-                        <img src={icon} alt={label} className="object-contain" style={{ width: "34px", height: "34px" }} />
+                        <img src={asset(icon)} alt={label} className="object-contain" style={{ width: "34px", height: "34px" }} />
                         <span style={{ fontFamily: "'Volume TC Sans', sans-serif" }} className="text-sm tracking-wide">
                           {label}
                         </span>
@@ -186,12 +199,12 @@ export default function TutorialArbol() {
                 </div>
 
                 {/* Nav: Árbol / Mapa / Podio / Ajustes */}
-                <div className="grid grid-cols-4 gap-2 w-full" style={{ opacity: 0.5 }}>
+                <div className="grid grid-cols-4 gap-2 w-full max-w-[420px] mx-auto" style={{ opacity: 0.5 }}>
                   {[
-                    { key: "arbol",   label: "Árbol",   icon: "/iconos/icono arbol.png",   active: true },
-                    { key: "mapa",    label: "Mapa",    icon: "/iconos/icono Mapa.png",    active: false },
-                    { key: "podio",   label: "Podio",   icon: "/iconos/icono Podio.png",   active: false },
-                    { key: "ajustes", label: "Ajustes", icon: "/iconos/icono Ajustes.png", active: false },
+                    { key: "arbol",   label: "Árbol",   icon: "/iconos/icono-arbol.svg",   active: true },
+                    { key: "mapa",    label: "Mapa",    icon: "/iconos/icono-mapa.svg",    active: false },
+                    { key: "podio",   label: "Podio",   icon: "/iconos/icono-podio.svg",   active: false },
+                    { key: "ajustes", label: "Ajustes", icon: "/iconos/icono-ajustes.svg", active: false },
                   ].map(({ key, label, icon, active }) => (
                     <div
                       key={key}
@@ -206,7 +219,7 @@ export default function TutorialArbol() {
                       }}
                     >
                       <div className="flex flex-1 items-center justify-center w-full">
-                        <img src={icon} alt={label} className="w-full object-contain" style={{ maxHeight: "85%" }} />
+                        <img src={asset(icon)} alt={label} className="w-full object-contain" style={{ maxHeight: "85%" }} />
                       </div>
                       <span
                         style={{ fontFamily: "'Volume TC Sans', sans-serif", fontSize: "14px", lineHeight: "1", paddingBottom: "4px" }}
@@ -225,8 +238,10 @@ export default function TutorialArbol() {
             <div style={{
               position: "absolute",
               top: "8%",
-              left: "12px",
-              right: "12px",
+              left: "50%",
+              transform: "translateX(-50%)",
+              width: "calc(100% - 24px)",
+              maxWidth: "420px",
               bottom: "calc(2vh + 160px)",
               display: "flex",
               alignItems: "center",
@@ -248,7 +263,7 @@ export default function TutorialArbol() {
                   margin: 0,
                   marginBottom: "16px",
                 }}>
-                  Texto descriptivo sobre las actividades que se encuentran aquí y la mecánica para obtenerlos.
+                  {t("tutorial.xperienciasTexto")}
                 </p>
                 <p style={{
                   color: "#F7F3EA",
@@ -258,7 +273,7 @@ export default function TutorialArbol() {
                   lineHeight: "1.5",
                   margin: 0,
                 }}>
-                  Call to Action.
+                  {t("tutorial.xperienciasCta")}
                 </p>
               </div>
             </div>
@@ -279,7 +294,7 @@ export default function TutorialArbol() {
           >
             {/* ── Panel modal Xelfies ── */}
             <div
-              className="absolute top-[8%] left-[12px] right-[12px]"
+              className="absolute top-[8%] inset-x-0 mx-auto w-[calc(100%-24px)] max-w-[420px]"
               style={{ bottom: "calc(2vh + 160px)" }}
             >
               <div className="relative h-full w-full rounded-t-3xl overflow-hidden bg-[#7b5226]">
@@ -296,18 +311,18 @@ export default function TutorialArbol() {
 
                 {/* Submenú: Xelfies seleccionado */}
                 <div className="w-full flex justify-center">
-                  <div className="flex items-stretch gap-0 rounded-2xl bg-[#7b5226] text-white shadow-xl max-w-3xl w-full justify-center overflow-hidden">
+                  <div className="flex items-stretch gap-0 rounded-2xl bg-[#7b5226] text-white shadow-xl max-w-[420px] w-full justify-center overflow-hidden">
                     {[
-                      { key: "xperiencias", label: "Xperiencias", icon: "/iconos/xperiencias.png", selected: false },
-                      { key: "xelfies",     label: "Xelfies",     icon: "/iconos/xelfies.png",     selected: true },
-                      { key: "xecretos",    label: "Xecretos",    icon: "/iconos/xecretos.png",    selected: false },
+                      { key: "xperiencias", label: "Xperiencias", icon: "/iconos/xperiencias.svg", selected: false },
+                      { key: "xelfies",     label: "Xelfies",     icon: "/iconos/xelfies.svg",     selected: true },
+                      { key: "xecretos",    label: "Xecretos",    icon: "/iconos/xecretos.svg",    selected: false },
                     ].map(({ key, label, icon, selected }) => (
                       <div
                         key={key}
                         className="flex flex-1 flex-col items-center justify-center gap-1 px-4 py-2 text-white"
                         style={{ backgroundColor: selected ? "rgba(0,0,0,0.30)" : "transparent" }}
                       >
-                        <img src={icon} alt={label} className="object-contain" style={{ width: "34px", height: "34px" }} />
+                        <img src={asset(icon)} alt={label} className="object-contain" style={{ width: "34px", height: "34px" }} />
                         <span style={{ fontFamily: "'Volume TC Sans', sans-serif" }} className="text-sm tracking-wide">
                           {label}
                         </span>
@@ -317,12 +332,12 @@ export default function TutorialArbol() {
                 </div>
 
                 {/* Nav con opacidad */}
-                <div className="grid grid-cols-4 gap-2 w-full" style={{ opacity: 0.5 }}>
+                <div className="grid grid-cols-4 gap-2 w-full max-w-[420px] mx-auto" style={{ opacity: 0.5 }}>
                   {[
-                    { key: "arbol",   label: "Árbol",   icon: "/iconos/icono arbol.png",   active: true },
-                    { key: "mapa",    label: "Mapa",    icon: "/iconos/icono Mapa.png",    active: false },
-                    { key: "podio",   label: "Podio",   icon: "/iconos/icono Podio.png",   active: false },
-                    { key: "ajustes", label: "Ajustes", icon: "/iconos/icono Ajustes.png", active: false },
+                    { key: "arbol",   label: "Árbol",   icon: "/iconos/icono-arbol.svg",   active: true },
+                    { key: "mapa",    label: "Mapa",    icon: "/iconos/icono-mapa.svg",    active: false },
+                    { key: "podio",   label: "Podio",   icon: "/iconos/icono-podio.svg",   active: false },
+                    { key: "ajustes", label: "Ajustes", icon: "/iconos/icono-ajustes.svg", active: false },
                   ].map(({ key, label, icon, active }) => (
                     <div
                       key={key}
@@ -337,7 +352,7 @@ export default function TutorialArbol() {
                       }}
                     >
                       <div className="flex flex-1 items-center justify-center w-full">
-                        <img src={icon} alt={label} className="w-full object-contain" style={{ maxHeight: "85%" }} />
+                        <img src={asset(icon)} alt={label} className="w-full object-contain" style={{ maxHeight: "85%" }} />
                       </div>
                       <span
                         style={{ fontFamily: "'Volume TC Sans', sans-serif", fontSize: "14px", lineHeight: "1", paddingBottom: "4px" }}
@@ -356,8 +371,10 @@ export default function TutorialArbol() {
             <div style={{
               position: "absolute",
               top: "8%",
-              left: "12px",
-              right: "12px",
+              left: "50%",
+              transform: "translateX(-50%)",
+              width: "calc(100% - 24px)",
+              maxWidth: "420px",
               bottom: "calc(2vh + 160px)",
               display: "flex",
               alignItems: "center",
@@ -379,7 +396,7 @@ export default function TutorialArbol() {
                   margin: 0,
                   marginBottom: "16px",
                 }}>
-                  Texto descriptivo sobre las actividades que se encuentran aquí y la mecánica para obtenerlos.
+                  {t("tutorial.xelfiesTexto")}
                 </p>
                 <p style={{
                   color: "#F7F3EA",
@@ -389,7 +406,7 @@ export default function TutorialArbol() {
                   lineHeight: "1.5",
                   margin: 0,
                 }}>
-                  Call to Action.
+                  {t("tutorial.xelfiesCta")}
                 </p>
               </div>
             </div>
@@ -410,7 +427,7 @@ export default function TutorialArbol() {
           >
             {/* ── Panel modal Xecretos ── */}
             <div
-              className="absolute top-[8%] left-[12px] right-[12px]"
+              className="absolute top-[8%] inset-x-0 mx-auto w-[calc(100%-24px)] max-w-[420px]"
               style={{ bottom: "calc(2vh + 160px)" }}
             >
               <div className="relative h-full w-full rounded-t-3xl overflow-hidden bg-[#7b5226]">
@@ -427,18 +444,18 @@ export default function TutorialArbol() {
 
                 {/* Submenú: Xecretos seleccionado */}
                 <div className="w-full flex justify-center">
-                  <div className="flex items-stretch gap-0 rounded-2xl bg-[#7b5226] text-white shadow-xl max-w-3xl w-full justify-center overflow-hidden">
+                  <div className="flex items-stretch gap-0 rounded-2xl bg-[#7b5226] text-white shadow-xl max-w-[420px] w-full justify-center overflow-hidden">
                     {[
-                      { key: "xperiencias", label: "Xperiencias", icon: "/iconos/xperiencias.png", selected: false },
-                      { key: "xelfies",     label: "Xelfies",     icon: "/iconos/xelfies.png",     selected: false },
-                      { key: "xecretos",    label: "Xecretos",    icon: "/iconos/xecretos.png",    selected: true },
+                      { key: "xperiencias", label: "Xperiencias", icon: "/iconos/xperiencias.svg", selected: false },
+                      { key: "xelfies",     label: "Xelfies",     icon: "/iconos/xelfies.svg",     selected: false },
+                      { key: "xecretos",    label: "Xecretos",    icon: "/iconos/xecretos.svg",    selected: true },
                     ].map(({ key, label, icon, selected }) => (
                       <div
                         key={key}
                         className="flex flex-1 flex-col items-center justify-center gap-1 px-4 py-2 text-white"
                         style={{ backgroundColor: selected ? "rgba(0,0,0,0.30)" : "transparent" }}
                       >
-                        <img src={icon} alt={label} className="object-contain" style={{ width: "34px", height: "34px" }} />
+                        <img src={asset(icon)} alt={label} className="object-contain" style={{ width: "34px", height: "34px" }} />
                         <span style={{ fontFamily: "'Volume TC Sans', sans-serif" }} className="text-sm tracking-wide">
                           {label}
                         </span>
@@ -448,12 +465,12 @@ export default function TutorialArbol() {
                 </div>
 
                 {/* Nav con opacidad */}
-                <div className="grid grid-cols-4 gap-2 w-full" style={{ opacity: 0.5 }}>
+                <div className="grid grid-cols-4 gap-2 w-full max-w-[420px] mx-auto" style={{ opacity: 0.5 }}>
                   {[
-                    { key: "arbol",   label: "Árbol",   icon: "/iconos/icono arbol.png",   active: true },
-                    { key: "mapa",    label: "Mapa",    icon: "/iconos/icono Mapa.png",    active: false },
-                    { key: "podio",   label: "Podio",   icon: "/iconos/icono Podio.png",   active: false },
-                    { key: "ajustes", label: "Ajustes", icon: "/iconos/icono Ajustes.png", active: false },
+                    { key: "arbol",   label: "Árbol",   icon: "/iconos/icono-arbol.svg",   active: true },
+                    { key: "mapa",    label: "Mapa",    icon: "/iconos/icono-mapa.svg",    active: false },
+                    { key: "podio",   label: "Podio",   icon: "/iconos/icono-podio.svg",   active: false },
+                    { key: "ajustes", label: "Ajustes", icon: "/iconos/icono-ajustes.svg", active: false },
                   ].map(({ key, label, icon, active }) => (
                     <div
                       key={key}
@@ -468,7 +485,7 @@ export default function TutorialArbol() {
                       }}
                     >
                       <div className="flex flex-1 items-center justify-center w-full">
-                        <img src={icon} alt={label} className="w-full object-contain" style={{ maxHeight: "85%" }} />
+                        <img src={asset(icon)} alt={label} className="w-full object-contain" style={{ maxHeight: "85%" }} />
                       </div>
                       <span
                         style={{ fontFamily: "'Volume TC Sans', sans-serif", fontSize: "14px", lineHeight: "1", paddingBottom: "4px" }}
@@ -487,8 +504,10 @@ export default function TutorialArbol() {
             <div style={{
               position: "absolute",
               top: "8%",
-              left: "12px",
-              right: "12px",
+              left: "50%",
+              transform: "translateX(-50%)",
+              width: "calc(100% - 24px)",
+              maxWidth: "420px",
               bottom: "calc(2vh + 160px)",
               display: "flex",
               alignItems: "center",
@@ -510,7 +529,7 @@ export default function TutorialArbol() {
                   margin: 0,
                   marginBottom: "16px",
                 }}>
-                  Texto descriptivo sobre las actividades que se encuentran aquí y la mecánica para obtenerlos.
+                  {t(claveTutorialXecretos(guardianes))}
                 </p>
                 <p style={{
                   color: "#F7F3EA",
@@ -520,7 +539,7 @@ export default function TutorialArbol() {
                   lineHeight: "1.5",
                   margin: 0,
                 }}>
-                  Call to Action.
+                  {t("tutorial.xecretosCta")}
                 </p>
               </div>
             </div>
@@ -550,6 +569,9 @@ export default function TutorialArbol() {
                 position: "absolute",
                 bottom: "-2%",
                 left: 0, right: 0,
+                // Escritorio: la guacamaya se queda junto a la columna de teléfono
+                maxWidth: "420px",
+                margin: "0 auto",
                 display: "flex",
                 justifyContent: step === 2 ? "flex-end" : step === 3 ? "flex-start" : "center",
               }}
@@ -561,7 +583,7 @@ export default function TutorialArbol() {
                 marginLeft: step === 3 ? "10%" : undefined,
               }}>
                 <img
-                  src={`/img/tuto${step + 1}.png`}
+                  src={asset(`/img/tuto${step + 1}.webp`)}
                   alt="Guacamaya"
                   style={{
                     width: "100%",
