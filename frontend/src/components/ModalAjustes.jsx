@@ -101,7 +101,7 @@ export default function ModalAjustes({ onClose }) {
     <motion.div className="absolute inset-0 bg-[#7b5226] font-apercu overflow-hidden rounded-3xl">
 
       {/* ── Panel crema: con scroll vertical si desborda ─── */}
-      <div className="absolute inset-3 rounded-2xl bg-[#f4ead9] overflow-y-auto">
+      <div className="absolute inset-3 rounded-2xl bg-[#f4ead9] overflow-y-auto overflow-x-hidden">
         <div className="flex min-h-full flex-col justify-between px-4 pb-4 pt-4">
 
           {/* ── Grupo superior: título + idioma ──────────────────────────── */}
@@ -112,8 +112,8 @@ export default function ModalAjustes({ onClose }) {
           </h1>
 
           {/* ── Idioma (con rótulo) + avatar ─────────────────────────────── */}
-          <div className="mb-3 flex items-start justify-between">
-            <div>
+          <div className="mb-3 flex items-start justify-between gap-2">
+            <div className="min-w-0">
               <h2 className="mb-2 text-lg font-bold text-[#345230]">
                 {t("settingsLanguageTitle")}
               </h2>
@@ -147,8 +147,9 @@ export default function ModalAjustes({ onClose }) {
               type="button"
               onClick={irAPerfil}
               aria-label={t("editProfile")}
-              className="relative flex-shrink-0 bg-transparent transition-transform active:scale-95"
-              style={{ width: "130px", height: "130px" }}
+              // En la esquina superior, junto al título: no compite con el selector de idioma
+              className="absolute right-2 top-2 z-10 bg-transparent transition-transform active:scale-95"
+              style={{ width: "clamp(56px, 16vw, 84px)", height: "clamp(56px, 16vw, 84px)" }}
             >
               {/* Marco elipse debajo */}
               <img
@@ -195,7 +196,7 @@ export default function ModalAjustes({ onClose }) {
               value={volumenIndex}
               onChange={handleVolumen}
               aria-label={t("settingsVolumeLabel")}
-              className="ajustes-slider h-2 w-full cursor-pointer appearance-none rounded-full bg-[#8a6a3a]"
+              className="ajustes-slider mr-2 h-2 w-full min-w-0 cursor-pointer appearance-none rounded-full bg-[#8a6a3a]"
             />
           </div>
 

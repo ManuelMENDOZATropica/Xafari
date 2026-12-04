@@ -39,7 +39,7 @@ export default function QRScannerModal({ onClose, onConfirm }) {
   return (
     /* fixed con z-40 — por encima del nav (z-30) y en la misma área del modal de Xelfies */
     <motion.div
-      className="fixed left-[12px] right-[12px] z-40 flex flex-col overflow-hidden"
+      className="fixed left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[420px] z-40 flex flex-col overflow-hidden"
       style={{
         top: "8%",
         bottom: "calc(2vh + 221px)",
