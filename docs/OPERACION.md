@@ -1,0 +1,117 @@
+# Operación de Xafari
+
+Guía para correr, publicar y mantener Xafari. La API está descrita en [`CONTRATO-API.md`](CONTRATO-API.md).
+
+## 1. Desarrollo local
+
+Requisitos: Node 20 o superior y npm. Nada más (sin Docker ni Postgres).
+
+```bash
+cd backend
+npm install
+npm run dev            # http://localhost:3000 — SQLite en backend/database.sqlite, se llena sola (seed)
+
+cd ../frontend
+npm install
+npm run dev            # https://localhost:5173 — proxy /api → localhost:3000
+```
+
+- El front de desarrollo usa HTTPS autofirmado para poder abrir la cámara (escáner QR) desde un celular en la misma red: `https://<IP-de-tu-compu>:5173`.
+- Si cambian los modelos, borra `backend/database.sqlite` y vuelve a arrancar (en SQLite no hay migraciones; se recrea con `sync()` y el seed).
+- Swagger: http://localhost:3000/docs.
+- Primer administrador en local: regístrate en la app y luego `cd backend && npm run make-admin -- tu@correo.com`.
+
+## 2. Variables de entorno (backend)
+
+Plantilla completa y comentada: [`backend/.env.example`](../backend/.env.example). En producción:
+
+| Variable | Obligatoria | Qué es |
+|---|---|---|
+| `DATABASE_URL` | sí | Postgres (Neon la crea al conectar la integración) |
+| `JWT_SECRET` | sí | firma las sesiones; cambiarla cierra todas las sesiones |
+| `QR_SECRET` | sí | firma los QR impresos; **cambiarla obliga a reimprimir los QR** |
+| `PUBLIC_APP_URL` | recomendada | URL pública de la app; va dentro de los QR |
+| `CORS_ORIGINS` | recomendada | orígenes permitidos, separados por coma |
+| `BLOB_READ_WRITE_TOKEN` | para /admin | Vercel Blob (lo crea Vercel al conectar el almacén) |
+| `DB_POOL_MAX` | recomendada | `3` en Vercel (funciones serverless) |
+| `GUARDIANES_MODO` | no | `xecreto` (producción hoy) o `puntos` |
+
+Sin `JWT_SECRET`, `QR_SECRET` o `DATABASE_URL` el servidor no arranca en producción (a propósito).
+
+El frontend no necesita variables: llama a `/api` en su propio dominio y Vercel lo redirige.
+
+## 3. Publicar
+
+Hoy se publica con la CLI de Vercel (no hay publicación automática desde GitHub). Proyectos:
+
+| Proyecto Vercel | Carpeta | Ambiente |
+|---|---|---|
+| `xafari-v2-api` | `backend/` | producción |
+| `xafari-v2` | `frontend/` | producción (usa `frontend/vercel.json`) |
+| `xafari-api-staging` | `backend/` | staging |
+| `xafari-staging` | `frontend/` | staging (usa `frontend/vercel.staging.json`) |
+
+**Orden: primero migraciones, luego backend, luego frontend.**
+
+```bash
+# 0) Migraciones (desde tu máquina, contra la base del ambiente)
+cd backend
+vercel env pull .env.prod --environment production     # en el proyecto xafari-v2-api
+set -a; . ./.env.prod; set +a
+NODE_ENV=production DATABASE_URL="$DATABASE_URL_UNPOOLED" npm run migrate
+rm .env.prod                                            # no dejar secretos en disco
+
+# 1) Backend
+vercel link --project xafari-v2-api
+vercel deploy --prod
+
+# 2) Frontend
+cd ../frontend
+vercel link --project xafari-v2
+vercel deploy --prod                                     # staging: --local-config vercel.staging.json
+```
+
+Notas:
+- Las variables marcadas como "sensibles" en Vercel salen vacías en `vercel env pull`; para migrar solo hace falta `DATABASE_URL_UNPOOLED` (o `DATABASE_URL`).
+- La función del backend **no** corre migraciones ni seed al arrancar: siempre con `npm run migrate` (y `npm run seed` solo en una base nueva; es idempotente).
+- Verificación rápida tras publicar: `/api/health` → 200, `/api/users/<cualquier-uuid>` → 401, la app carga y se puede iniciar sesión.
+
+### Volver a una versión anterior
+
+```bash
+vercel ls xafari-v2                       # lista de despliegues
+vercel rollback <url-del-despliegue>      # en el proyecto del frontend o del backend
+```
+
+Después de un rollback, Vercel deja de mover el dominio solo: el siguiente `vercel deploy --prod` hay que confirmarlo con `vercel promote <url>`.
+
+Las migraciones son hacia adelante; si un cambio de esquema sale mal, restaura la base (sección 6) en lugar de revertir migraciones a mano.
+
+## 4. Tareas frecuentes
+
+| Tarea | Cómo |
+|---|---|
+| Dar o quitar administrador | Desde `/admin → Administradores`. El primero: `npm run make-admin -- correo` (`--quitar` para revertir) con `DATABASE_URL` de esa base. La persona debe estar registrada. Nunca se puede quedar la app sin admins. |
+| Editar textos, imágenes, sonidos, actividades | `/admin`. Llega a los usuarios en ~30 s. Todo queda en Historial y se puede revertir. |
+| Generar los QR de Xecretos para imprimir | `QR_SECRET=… PUBLIC_APP_URL=… DATABASE_URL=… npm run generate-qrs -- --out <carpeta>` (usar los valores de **ese** ambiente). No publicar los PNG: con ellos se puede desbloquear sin ir al hotel. |
+| Cambiar el modo de Guardianes | Variable `GUARDIANES_MODO` (`xecreto` / `puntos`) en el backend y volver a publicar. Ver CONTRATO-API §10. |
+| Cargar el inventario de experiencias | `/admin → Actividades` (casa, categoría y puntos por actividad). |
+| Reemplazar un asset en el código | Si cambia una imagen con el **mismo nombre**, sube la versión en la URL (p. ej. `?v=3`) porque los navegadores la guardan 30 días. Las subidas desde /admin no tienen este problema. |
+| Optimizar imágenes nuevas | `cd frontend && npm run optimize-images` y `npm run check-assets` (rutas rotas). |
+
+## 5. Monitoreo y logs
+
+- Logs: `vercel logs <dominio>` o el dashboard de Vercel (Functions → Logs). El backend usa winston; en producción no registra SQL ni datos personales.
+- Errores de la API: formato `{error, details?}`; los 500 no exponen detalles internos.
+- Salud: `GET /health`.
+
+## 6. Respaldos
+
+- Neon guarda historial para restaurar a un punto en el tiempo (según el plan) y permite crear *branches* de la base. Antes de una migración grande: crear un branch de respaldo desde el dashboard de Neon.
+- Vercel Blob: los archivos subidos no se borran al reemplazarlos (el historial del panel puede volver a ellos).
+
+## 7. Calidad
+
+- `cd backend && npm test` (Jest, base SQLite en memoria, termina solo).
+- `cd frontend && npm run lint && npm run build`.
+- CI: `.github/workflows/ci.yml` corre ambas en cada push y PR.
