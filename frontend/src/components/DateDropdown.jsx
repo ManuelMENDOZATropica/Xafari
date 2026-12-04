@@ -57,6 +57,10 @@ export default function DateDropdown({
             borderStyle: "solid",
             borderWidth: "8px 34px 8px 8px",
             borderImage: `url("${triggerImg}") 8 34 8 8 fill stretch`,
+            // Respaldo mientras carga la imagen: caja crema, nunca texto suelto
+            borderColor: "transparent",
+            backgroundColor: "#F6F1E7",
+            borderRadius: 4,
           }}
         />
         <span
@@ -122,6 +126,9 @@ export default function DateDropdown({
                     borderStyle: "solid",
                     borderWidth: 8,
                     borderImage: `url("${vacioImg}") 8 fill stretch`,
+                    borderColor: "transparent",
+                    backgroundColor: "#F6F1E7",
+                    borderRadius: 4,
                     /* Tinte sutil para el ítem seleccionado */
                     filter: isSelected ? "brightness(0.88)" : "none",
                   }}

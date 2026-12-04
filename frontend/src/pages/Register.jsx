@@ -1,4 +1,4 @@
-import { useContext, useId, useMemo, useState } from "react";
+import { useContext, useEffect, useId, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import XafariContext from "../components/XafariContext";
 import { useTranslation } from "react-i18next";
@@ -132,7 +132,20 @@ function ConsentCheckbox({ checked, onToggle, label }) {
   );
 }
 
+// Fondos de las cajas de fecha/casa: se precargan al abrir el registro para que
+// no aparezca el texto solo mientras llegan las imágenes.
+const PRELOAD_TEXTFIELDS = ["Dia", "Mes", "Anio"].flatMap((n) => [
+  `/iconos/textfield${n}.png`,
+  `/iconos/textfield${n}Vacio.png`,
+]);
+
 export default function Register() {
+  useEffect(() => {
+    PRELOAD_TEXTFIELDS.forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
+  }, []);
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { startSession } = useContext(XafariContext);
